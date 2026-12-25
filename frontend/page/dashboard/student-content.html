@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TCC-VMS | Tagoloan Community College Voting Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tcc-theme.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .notification-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 14px 22px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      z-index: 9999;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+      animation: toastIn 0.3s ease-out;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-success { background: #166534; color: #fff; }
+    .toast-danger { background: #991b1b; color: #fff; }
+    .toast-warning { background: #b45309; color: #fff; }
+    .toast-info { background: #1e3a8a; color: #fff; }
+  </style>
+  <style>
+    /* Hide duplicate chrome when embedded inside AdminLTE Student Dashboard */
+    header.main-nav, #roleQuickBar, footer.main-footer, footer.site-footer, .site-footer { display: none !important; }
+    html, body { height: auto !important; min-height: 0 !important; overflow-y: hidden !important; }
+    body { padding-top: 0 !important; background: #EFF3FF !important; display: block !important; }
+    @media (min-width: 769px) {
+      html { zoom: 1.2; }
+    }
+    .hero-carousel {
+      width: 100% !important;
+      margin: 0 !important;
+      border-radius: 14px !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Right-Side Interactive Role Switcher Widget (Frontend Focus Mode) -->
+  <div class="role-switcher-widget" id="roleQuickBar">
+    <button type="button" class="role-switcher-toggle" id="roleSwitcherToggle" aria-expanded="false" aria-controls="roleSwitcherPopover" title="Open Evaluation Role Switcher">
+      <i class="fas fa-user-shield"></i>
+      <span>Role Switcher</span>
+    </button>
+    <div class="role-switcher-popover" id="roleSwitcherPopover" role="dialog" aria-label="Evaluation Role Switcher">
+      <div class="role-switcher-header">
+        <div>
+          <div class="role-switcher-title">
+            <i class="fas fa-user-shield" style="color:var(--primary-gold);"></i>
+            <span>Evaluation Role Switcher</span>
+          </div>
+          <span class="party-badge" style="background:rgba(212,175,55,0.2); color:var(--primary-gold); font-size:0.7rem; border:1px solid var(--primary-gold); margin-top:4px; display:inline-flex; align-items:center; gap:4px;">
+            <i class="fas fa-desktop"></i> Frontend Focus Mode
+          </span>
+        </div>
+        <button type="button" class="role-switcher-close" id="roleSwitcherClose" aria-label="Close Role Switcher">&times;</button>
+      </div>
+      <p class="role-switcher-subtitle">1-Click Fast Auth</p>
+      <div class="demo-pills">
+        <button class="role-btn" data-role="student"><i class="fas fa-user-graduate"></i> Student</button>
+        <button class="role-btn" data-role="admin"><i class="fas fa-shield-alt"></i> Admin</button>
+        <button class="role-btn" data-role="cose"><i class="fas fa-users-cog"></i> COSE Member</button>
+        <button class="role-btn" data-role="quil"><i class="fas fa-feather-alt"></i> QUIL Member</button>
+      </div>
+      <div class="role-switcher-footer">
+        <button class="btn btn-secondary btn-sm" style="width:100%; padding:6px 10px; font-size:0.78rem; border-radius:8px;" onclick="resetFrontendMockDb()" title="Reset mock data to initial defaults">
+          <i class="fas fa-undo"></i> Reset Data
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Primary Institutional Header -->
+  <header class="main-nav">
+    <a href="/" class="nav-brand" data-route="landing">
+      <img src="/images/logo1.png" alt="TCC Seal" onerror="this.src='https://ui-avatars.com/api/?name=TCC&background=800000&color=d4af37&bold=true'">
+      <div class="brand-text">
+        <h1>TCC-VMS</h1>
+        <p>Tagoloan Community College Voting Management System</p>
+      </div>
+    </a>
+
+    <nav class="nav-links" id="mainNavLinks">
+      <a href="/" class="nav-link active" data-route="landing"><i class="fas fa-home"></i> Home</a>
+      <a href="/elections" class="nav-link" data-route="elections"><i class="fas fa-poll"></i> Elections</a>
+      <a href="/ssc" class="nav-link" data-route="ssc"><i class="fas fa-landmark"></i> TCC SSC</a>
+      <a href="/results" class="nav-link" data-route="results"><i class="fas fa-chart-bar"></i> Results</a>
+      <a href="/verify" class="nav-link" data-route="verify"><i class="fas fa-receipt"></i> Verify</a>
+      <a href="/privacy" class="nav-link" data-route="privacy"><i class="fas fa-shield-alt"></i> Privacy</a>
+    </nav>
+
+    <div class="nav-actions">
+      <div class="user-badge" id="userBadge" style="display:none;">
+        <span id="userEmail" style="color:#f1f5f9; font-weight:600;">student@tcc.edu.ph</span>
+        <span class="role-tag" id="userRole">VOTER</span>
+      </div>
+      <button class="btn btn-gold btn-sm" id="loginNavBtn" data-route="login">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+      <button class="btn btn-outline btn-sm" id="logoutBtn" style="display:none; color:#ffffff; border-color:var(--primary-gold);">
+        <i class="fas fa-sign-out-alt"></i> Sign Out
+      </button>
+      <button type="button" class="nav-mobile-toggle" id="mobileNavToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- App Main Content Container -->
+  <main class="container">
+
+    <!-- 1. VIEW: LANDING PAGE (P-01) -->
+    <div id="view-landing" class="app-view">
+      <!-- Auto-Play Campus Highlights Carousel -->
+      <section class="hero-carousel" id="heroAutoplayCarousel" role="region" aria-label="Auto-play campus highlights carousel">
+        <div class="hero-carousel-track" id="heroCarouselTrack">
+          <div class="hero-carousel-slide" data-slide-index="0">
+            <img src="/images/slide1.jpg" alt="Tagoloan Community College Campus" loading="eager">
+            <div class="hero-carousel-overlay">
+              <div class="hero-carousel-content">
+                <span class="hero-carousel-subtitle"><span class="live-dot"></span> Tagoloan Community College &bull; Official Portal</span>
+                <h3>Empowering Student Leadership</h3>
+                <p>Cast your vote securely with decoupled blind ballot secrecy and real-time integer-safe tabulation.</p>
+                <div class="hero-carousel-actions">
+                  <button type="button" class="btn btn-gold" data-route="elections"><i class="fas fa-vote-yea"></i> Cast Your Ballot</button>
+                  <button type="button" class="btn btn-glass" data-route="results"><i class="fas fa-chart-line"></i> View Live Results</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-carousel-slide" data-slide-index="1">
+            <img src="/images/slide2.jpg" alt="TCC Student Electoral Process" loading="lazy">
+            <div class="hero-carousel-overlay">
+              <div class="hero-carousel-content">
+                <span class="hero-carousel-subtitle"><span class="live-dot"></span> Transparent Tabulation</span>
+                <h3>Live Verified Results</h3>
+                <p>Monitor official campus-wide and departmental election tallies updated with zero floating-point drift.</p>
+                <div class="hero-carousel-actions">
+                  <button type="button" class="btn btn-gold" data-route="results"><i class="fas fa-chart-bar"></i> View Live Results</button>
+                  <button type="button" class="btn btn-glass" data-route="verify"><i class="fas fa-search"></i> Verify Receipt</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-carousel-slide" data-slide-index="2">
+            <img src="/images/slide3.jpg" alt="Cryptographic Ballot Verification" loading="lazy">
+            <div class="hero-carousel-overlay">
+              <div class="hero-carousel-content">
+                <span class="hero-carousel-subtitle"><span class="live-dot"></span> RA 10173 Compliant</span>
+                <h3>Verify Every Ballot Hash</h3>
+                <p>Confirm your ballot was recorded in the immutable ledger using your SHA-256 cryptographic receipt.</p>
+                <div class="hero-carousel-actions">
+                  <button type="button" class="btn btn-gold" data-route="verify"><i class="fas fa-receipt"></i> Verify Receipt</button>
+                  <button type="button" class="btn btn-glass" data-route="privacy"><i class="fas fa-shield-alt"></i> Privacy Standards</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-carousel-slide" data-slide-index="3">
+            <img src="/images/slide4.jpg" alt="TCC Academic Community" loading="lazy">
+            <div class="hero-carousel-overlay">
+              <div class="hero-carousel-content">
+                <span class="hero-carousel-subtitle"><span class="live-dot"></span> Zero-Knowledge Privacy</span>
+                <h3>Protected Campus Democracy</h3>
+                <p>Built for students, COMELEC administrators, COSE officers, and The Quill press observers.</p>
+                <div class="hero-carousel-actions">
+                  <button type="button" class="btn btn-gold" data-route="privacy"><i class="fas fa-shield-alt"></i> Privacy Standards</button>
+                  <button type="button" class="btn btn-glass" data-route="elections"><i class="fas fa-poll"></i> Explore Elections</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom-Right Autoplay Progress & Prev/Next Controls -->
+        <div class="hero-carousel-controls">
+          <button type="button" class="hero-carousel-pause" id="heroCarouselPause" aria-label="Pause carousel autoplay" title="Pause / Resume">
+            <svg viewBox="0 0 48 48" class="progress-ring-bg" aria-hidden="true"><circle cx="24" cy="24" r="20"></circle></svg>
+            <svg viewBox="0 0 48 48" class="progress-ring-fg" id="heroCarouselProgress" aria-hidden="true" style="--progress: 0;"><circle cx="24" cy="24" r="20"></circle></svg>
+            <span class="pause-icon" id="heroCarouselPauseIcon" aria-hidden="true">
+              <i class="fas fa-pause"></i>
+            </span>
+          </button>
+          <div class="hero-carousel-arrows">
+            <button type="button" class="hero-carousel-arrow" id="heroCarouselPrev" aria-label="Previous slide" title="Previous">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button type="button" class="hero-carousel-arrow" id="heroCarouselNext" aria-label="Next slide" title="Next">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom-Center Pagination Dots -->
+        <div class="hero-carousel-dots" id="heroCarouselDots" role="group" aria-label="Auto-play carousel pagination">
+          <button type="button" class="hero-carousel-dot active" data-slide="0" aria-label="Go to slide 1 of 4" aria-current="true"></button>
+          <button type="button" class="hero-carousel-dot" data-slide="1" aria-label="Go to slide 2 of 4"></button>
+          <button type="button" class="hero-carousel-dot" data-slide="2" aria-label="Go to slide 3 of 4"></button>
+          <button type="button" class="hero-carousel-dot" data-slide="3" aria-label="Go to slide 4 of 4"></button>
+        </div>
+      </section>
+
+      <!-- Floating Live Election Telemetry Strip -->
+      <section class="telemetry-strip" aria-label="Live election telemetry">
+        <div class="telemetry-card">
+          <div class="telemetry-icon"><i class="fas fa-user-graduate"></i></div>
+          <div class="telemetry-body">
+            <div class="telemetry-value" id="telemetryRegistered">10,225</div>
+            <div class="telemetry-label">Eligible Registered Voters</div>
+          </div>
+        </div>
+        <div class="telemetry-card">
+          <div class="telemetry-icon"><i class="fas fa-vote-yea"></i></div>
+          <div class="telemetry-body">
+            <div class="telemetry-value" id="telemetryBallots">162</div>
+            <div class="telemetry-label">Ballots Cast (Strict Integer)</div>
+          </div>
+        </div>
+        <div class="telemetry-card">
+          <div class="telemetry-icon"><i class="fas fa-poll-h"></i></div>
+          <div class="telemetry-body">
+            <div class="telemetry-value" id="telemetryElections">2</div>
+            <div class="telemetry-label">Active Campus Polls</div>
+          </div>
+        </div>
+        <div class="telemetry-card">
+          <div class="telemetry-icon"><i class="fas fa-chart-pie"></i></div>
+          <div class="telemetry-body">
+            <div class="telemetry-value" id="telemetryTurnout">1.58%</div>
+            <div class="telemetry-label">Real-Time Turnout</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Platform Overview & 4-Step Voting Flow Showcase -->
+      <section class="showcase-section" aria-label="Platform overview and voting process">
+        <div class="showcase-header showcase-header-split">
+          <div>
+            <span class="section-eyebrow"><i class="fas fa-shield-alt"></i> Cryptographic E-Voting Architecture</span>
+            <h2 class="section-title">Secure Campus Democracy with Decoupled Ballot Secrecy</h2>
+            <p class="section-lead">
+              Official electronic voting platform for Tagoloan Community College — engineered with cryptographic blind authorization tokens (BAT), integer-safe real-time tabulation, and strict compliance with Republic Act No. 10173.
+            </p>
+          </div>
+          <div class="showcase-header-actions">
+            <button class="btn btn-primary" data-route="elections">
+              <i class="fas fa-vote-yea"></i> Cast Your Ballot
+            </button>
+            <button class="btn btn-outline" data-route="architecture">
+              <i class="fas fa-sitemap"></i> Architecture Page
+            </button>
+            <button class="btn btn-outline" data-route="verify">
+              <i class="fas fa-search"></i> Check Hash
+            </button>
+          </div>
+        </div>
+
+        <div class="process-grid">
+          <a href="/architecture" class="process-step process-step-link" data-route="architecture">
+            <div class="process-step-top">
+              <span class="process-num">01</span>
+              <span class="process-icon"><i class="fas fa-id-card"></i></span>
+            </div>
+            <h4>Registrar Verification</h4>
+            <p>Authenticate via your official <code>@tcc.edu.ph</code> institutional account verified against the college registrar roster.</p>
+          </a>
+          <a href="/architecture" class="process-step process-step-link" data-route="architecture">
+            <div class="process-step-top">
+              <span class="process-num">02</span>
+              <span class="process-icon"><i class="fas fa-key"></i></span>
+            </div>
+            <h4>Blind Token Issuance</h4>
+            <p>Receive a single-use ephemeral Ballot Authorization Token (BAT) that decouples your identity from your ballot.</p>
+          </a>
+          <a href="/architecture" class="process-step process-step-link" data-route="architecture">
+            <div class="process-step-top">
+              <span class="process-num">03</span>
+              <span class="process-icon"><i class="fas fa-lock"></i></span>
+            </div>
+            <h4>Atomic Ballot Commit</h4>
+            <p>Selections are written to an anonymized ledger with zero voter foreign keys and strict integer row locking.</p>
+          </a>
+          <a href="/verify" class="process-step process-step-link" data-route="verify">
+            <div class="process-step-top">
+              <span class="process-num">04</span>
+              <span class="process-icon"><i class="fas fa-receipt"></i></span>
+            </div>
+            <h4>SHA-256 Proof Receipt</h4>
+            <p>Verify your ballot's inclusion in the public ledger anytime using your unique 64-character cryptographic hash.</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- TCC SSC Overview & Member Showcase (Modern Split Editorial + Bento Mandates) -->
+      <section class="ssc-showcase-modern" id="sscShowcase" aria-label="TCC Supreme Student Council Overview">
+        <div class="showcase-header showcase-header-split">
+          <div>
+            <span class="section-eyebrow"><i class="fas fa-landmark"></i> Student Governance &bull; Tagoloan Community College</span>
+            <h2 class="section-title">Supreme Student Council (TCC SSC)</h2>
+            <p class="section-lead">
+              <strong>TCC SSC</strong> is the highest student governing body at Tagoloan Community College, operating under the guidance of the Dean of Student Affairs and Services to represent the student body and lead campus-wide initiatives.
+            </p>
+          </div>
+          <div class="showcase-header-actions">
+            <a href="/ssc" class="btn btn-primary btn-sm" data-route="ssc">
+              <i class="fas fa-landmark"></i> Open Full SSC Page
+            </a>
+          </div>
+        </div>
+
+        <div class="ssc-bento-layout">
+          <!-- Left: Framed Photo Slider + Institutional Note -->
+          <div class="ssc-media-column">
+            <div class="ssc-member-slider" id="sscMemberSlider">
+              <div class="ssc-member-track" id="sscMemberTrack" style="transform: translateX(-200%);">
+                <div class="ssc-member-slide">
+                  <img src="/images/slide4.jpg" alt="SSC Committee &amp; Campus Representatives" loading="lazy">
+                  <div class="ssc-member-caption">
+                    <span class="ssc-member-role">Executive &amp; SBO Liaison</span>
+                    <h5>SSC Student Welfare &amp; Outreach Officers</h5>
+                    <p>Coordinating Barangay Baluarte literacy programs, NSTP partnerships, and SBO project endorsements.</p>
+                  </div>
+                </div>
+                <div class="ssc-member-slide">
+                  <img src="/images/slide3.jpg" alt="SSC Vice President &amp; Internal Affairs" loading="lazy">
+                  <div class="ssc-member-caption">
+                    <span class="ssc-member-role">Internal &amp; External Affairs</span>
+                    <h5>SSC Vice President &amp; Secretariat</h5>
+                    <p>Bridging student organizations and college administration while upholding the TCC Student Handbook.</p>
+                  </div>
+                </div>
+                <div class="ssc-member-slide">
+                  <img src="/images/slide2.jpg" alt="SSC President &amp; Executive Council" loading="eager">
+                  <div class="ssc-member-caption">
+                    <span class="ssc-member-role">Board of Trustees Representative</span>
+                    <h5>SSC President &amp; Executive Council</h5>
+                    <p>Representing the TCC student body in the Board of Trustees and leading campus-wide governance.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="ssc-slider-controls">
+                <button type="button" class="ssc-slider-arrow" id="sscSliderPrev" aria-label="Previous SSC member slide" title="Previous">
+                  <i class="fas fa-chevron-left"></i>
+                </button>
+                <button type="button" class="ssc-slider-arrow" id="sscSliderNext" aria-label="Next SSC member slide" title="Next">
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+              <div class="ssc-slider-dots" id="sscSliderDots" role="group" aria-label="SSC member slider pagination">
+                <button type="button" class="ssc-slider-dot active" data-ssc-slide="0" aria-label="Go to slide 1 of 3"></button>
+                <button type="button" class="ssc-slider-dot" data-ssc-slide="1" aria-label="Go to slide 2 of 3"></button>
+                <button type="button" class="ssc-slider-dot" data-ssc-slide="2" aria-label="Go to slide 3 of 3"></button>
+              </div>
+            </div>
+
+            <div class="ssc-distinction-card">
+              <div class="ssc-distinction-icon"><i class="fas fa-info-circle"></i></div>
+              <div>
+                <strong>COSE vs. SSC Mandate</strong>
+                <p>While <strong>COSE</strong> manages the election process, guidelines, and proclamation of student leaders, the <strong>SSC</strong> is the elected student government that takes office and runs day-to-day student governance.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: 2x2 Mandate Bento Cards -->
+          <div class="ssc-mandates-grid">
+            <article class="mandate-card">
+              <div class="mandate-icon"><i class="fas fa-university"></i></div>
+              <h4>Board of Trustees Representation</h4>
+              <p>The SSC President sits as an official member of the TCC Board of Trustees—representing student interests alongside the Mayor (Chairperson), College President, and faculty/alumni representatives.</p>
+            </article>
+
+            <article class="mandate-card">
+              <div class="mandate-icon"><i class="fas fa-clipboard-check"></i></div>
+              <h4>Reviewing &amp; Endorsing Activities</h4>
+              <p>Partners with departmental Student Body Organizations (SBOs) to review and recommend campus events, booths, and projects before final sign-off by the Dean of Student Affairs (Mr. Leoneil R. Sulapas, MAED).</p>
+            </article>
+
+            <article class="mandate-card">
+              <div class="mandate-icon"><i class="fas fa-hands-helping"></i></div>
+              <h4>Community Outreach &amp; Programs</h4>
+              <p>Leads student welfare initiatives, campus orientations, and community extension activities—including youth literacy and outreach programs in Barangay Baluarte with NSTP.</p>
+            </article>
+
+            <article class="mandate-card">
+              <div class="mandate-icon"><i class="fas fa-bullhorn"></i></div>
+              <h4>Advocacy &amp; Communication</h4>
+              <p>Serves as the official bridge between the student body and college administration, raising student concerns, promoting institutional policies, and fostering accountable leadership.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Core Capstone Innovations Showcase -->
+      <section class="showcase-section" aria-label="Core platform innovations">
+        <div class="showcase-header showcase-header-split">
+          <div>
+            <span class="section-eyebrow"><i class="fas fa-microchip"></i> Engineered for Trust</span>
+            <h2 class="section-title">Built on Verifiable Electoral Integrity</h2>
+            <p class="section-lead">Every vote is protected by layered cryptographic isolation, deterministic database locking, and Philippine statutory privacy controls.</p>
+          </div>
+          <div class="showcase-header-actions">
+            <a href="/integrity" class="btn btn-outline btn-sm" data-route="integrity">
+              <i class="fas fa-shield-alt"></i> Explore Integrity Specs
+            </a>
+          </div>
+        </div>
+
+        <div class="innovations-grid">
+          <article class="feature-card">
+            <div class="feature-card-top">
+              <span class="feature-tag">01 &bull; PRIVACY</span>
+              <div class="feature-icon"><i class="fas fa-user-secret"></i></div>
+            </div>
+            <h3>Decoupled Ballot Secrecy</h3>
+            <p>
+              Voter participation is recorded separately from candidate choices. Selections are committed to an anonymized ledger with
+              <strong>zero voter or user foreign keys</strong>, eliminating correlation attacks and protecting your constitutional right to a secret ballot.
+            </p>
+            <div class="feature-meta">
+              <span class="spec-pill">Zero Foreign Keys</span>
+              <span class="spec-pill">Blind Auth Token</span>
+            </div>
+            <a href="/privacy" class="feature-link" data-route="privacy">Read Privacy Architecture <i class="fas fa-arrow-right"></i></a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-card-top">
+              <span class="feature-tag">02 &bull; ACCURACY</span>
+              <div class="feature-icon"><i class="fas fa-calculator"></i></div>
+            </div>
+            <h3>Atomic Integer Tabulation</h3>
+            <p>
+              Eliminates floating-point calculation bugs. Uses atomic database row locking (<code>SELECT ... FOR UPDATE</code>)
+              and strict integer summation to deliver 100% reproducible vote totals and automated tie detection.
+            </p>
+            <div class="feature-meta">
+              <span class="spec-pill">Strict Integer Math</span>
+              <span class="spec-pill">Auto Tie Detection</span>
+            </div>
+            <a href="/results" class="feature-link" data-route="results">Inspect Live Tallies <i class="fas fa-arrow-right"></i></a>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-card-top">
+              <span class="feature-tag">03 &bull; COMPLIANCE</span>
+              <div class="feature-icon"><i class="fas fa-file-contract"></i></div>
+            </div>
+            <h3>RA 10173 Compliance</h3>
+            <p>
+              Strict adherence to the Philippine Data Privacy Act of 2012: data minimization, Argon2id/bcrypt zero-knowledge password protection,
+              immutable append-only audit ledgers, and tamper-evident SHA-256 vote receipts.
+            </p>
+            <div class="feature-meta">
+              <span class="spec-pill">SHA-256 Receipts</span>
+              <span class="spec-pill">Append-Only Audit</span>
+            </div>
+            <a href="/verify" class="feature-link" data-route="verify">Verify a Ballot Hash <i class="fas fa-arrow-right"></i></a>
+          </article>
+        </div>
+      </section>
+
+      <!-- Role-Based Campus Portals Showcase -->
+      <section class="showcase-section portals-showcase" aria-label="Dedicated role portals">
+        <div class="showcase-header showcase-header-split">
+          <div>
+            <span class="section-eyebrow"><i class="fas fa-layer-group"></i> Role-Based Ecosystem</span>
+            <h2 class="section-title">One Platform, Four Dedicated Campus Portals</h2>
+            <p class="section-lead">Explore how students, electoral commissioners, student executives, and campus journalists interact with TCC-VMS.</p>
+          </div>
+          <div class="showcase-header-actions">
+            <a href="/portals" class="btn btn-outline btn-sm" data-route="portals">
+              <i class="fas fa-th-large"></i> Open Portals Directory
+            </a>
+          </div>
+        </div>
+
+        <div class="portals-grid">
+          <div class="portal-card">
+            <div class="portal-badge portal-student"><i class="fas fa-user-graduate"></i></div>
+            <h4>Student Voter</h4>
+            <p>Browse department-eligible polls, cast an anonymous ballot with a single-use BAT, and verify your SHA-256 receipt.</p>
+            <button type="button" class="portal-action" onclick="loginAsRole('student')">Preview Voter Portal <i class="fas fa-arrow-right"></i></button>
+          </div>
+          <div class="portal-card">
+            <div class="portal-badge portal-admin"><i class="fas fa-shield-alt"></i></div>
+            <h4>COMELEC Admin</h4>
+            <p>Manage election lifecycles, ingest registrar CSV rosters, inspect audit ledgers, and provision COSE/QUIL credentials.</p>
+            <button type="button" class="portal-action" onclick="loginAsRole('admin')">Preview Admin Panel <i class="fas fa-arrow-right"></i></button>
+          </div>
+          <div class="portal-card">
+            <div class="portal-badge portal-cose"><i class="fas fa-users-cog"></i></div>
+            <h4>COSE Officer</h4>
+            <p>Track BSIT year-level voter turnout matrices, review accredited candidate slates, and monitor departmental platforms.</p>
+            <button type="button" class="portal-action" onclick="loginAsRole('cose')">Preview COSE Portal <i class="fas fa-arrow-right"></i></button>
+          </div>
+          <div class="portal-card">
+            <div class="portal-badge portal-quil"><i class="fas fa-feather-alt"></i></div>
+            <h4>The Quill Press</h4>
+            <p>Publish live newsroom election bulletins, verify candidate manifestos, and audit ledger integrity as press observers.</p>
+            <button type="button" class="portal-action" onclick="loginAsRole('quil')">Preview Press Bureau <i class="fas fa-arrow-right"></i></button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 2. VIEW: AUTHENTICATION / LOGIN (P-02) -->
+    <div id="view-login" class="app-view" style="display:none;">
+      <div style="max-width: 480px; margin: 40px auto;">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-lock"></i> Institutional Sign In</h2>
+            <span class="status-pill status-active">SECURE TLS</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">
+            Authenticate using your official Tagoloan Community College email address.
+          </p>
+
+          <form id="loginForm" onsubmit="handleManualLogin(event)">
+            <div class="form-group">
+              <label class="form-label">Institutional Email</label>
+              <input type="email" class="form-input" id="loginEmail" placeholder="student@tcc.edu.ph" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Password</label>
+              <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">
+              <i class="fas fa-sign-in-alt"></i> Authenticate
+            </button>
+          </form>
+
+          <div style="border-top:1px solid var(--border-light); margin-top:20px; padding-top:16px;">
+            <p style="font-size:0.85rem; font-weight:700; color:var(--primary-maroon); margin-bottom:10px;">
+              <i class="fas fa-key"></i> Quick Evaluation Credentials (4 Roles):
+            </p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loginAsRole('student')">
+                <i class="fas fa-user-graduate"></i> Student
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loginAsRole('admin')">
+                <i class="fas fa-shield-alt"></i> Admin
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loginAsRole('cose')">
+                <i class="fas fa-users-cog"></i> COSE Member
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="loginAsRole('quil')">
+                <i class="fas fa-feather-alt"></i> QUIL Member
+              </button>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border-light); margin-top:20px; padding-top:16px; text-align:center;">
+            <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">
+              <i class="fas fa-shield-alt" style="color:var(--primary-gold);"></i> <strong>Notice:</strong> Public self-registration is disabled. Voter accounts are authenticated through the official registrar ledger. COSE &amp; QUIL member accounts are created exclusively by the Administrator.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. VIEW: ELECTIONS DIRECTORY (P-08) -->
+    <div id="view-elections" class="app-view" style="display:none;">
+      <div class="card-header" style="margin-bottom:24px;">
+        <div>
+          <h2 class="card-title"><i class="fas fa-poll-h"></i> Authorized Campus Elections</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">
+            Elections currently open for voting based on your academic department enrollment.
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="loadActiveElections()">
+          <i class="fas fa-sync-alt"></i> Refresh
+        </button>
+      </div>
+      <div id="electionsContainer"></div>
+    </div>
+
+    <!-- 4. VIEW: INTERACTIVE BALLOT (P-12) -->
+    <div id="view-ballot" class="app-view" style="display:none;">
+      <div class="card" style="background:var(--maroon-dark); color:#fff; margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span class="status-pill status-active" style="margin-bottom:8px;">ACTIVE VOTING SESSION</span>
+            <h2 id="ballotElectionTitle" style="font-size:1.4rem; color:var(--primary-gold);">Election Title</h2>
+            <p style="color:#e2e8f0; font-size:0.85rem;">
+              <i class="fas fa-shield-alt"></i> Ephemeral Single-Use Ballot Authorization Token (BAT) active.
+            </p>
+          </div>
+          <button class="btn btn-gold" onclick="openReviewModal()">
+            <i class="fas fa-clipboard-check"></i> Review & Submit Ballot
+          </button>
+        </div>
+      </div>
+
+      <!-- Render Position Cards & Candidates -->
+      <div id="ballotCardContainer"></div>
+
+      <div style="text-align:center; padding:24px 0 48px;">
+        <button class="btn btn-gold btn-lg" style="padding:14px 32px; font-size:1.1rem;" onclick="openReviewModal()">
+          <i class="fas fa-check-double"></i> Complete Ballot & Review Selections
+        </button>
+      </div>
+    </div>
+
+    <!-- 5. VIEW: CRYPTOGRAPHIC VOTE RECEIPT (P-14) -->
+    <div id="view-receipt" class="app-view" style="display:none;">
+      <div style="max-width: 640px; margin: 30px auto;">
+        <div class="card" style="border-top:6px solid var(--success); text-align:center; padding:36px;">
+          <div style="width:72px; height:72px; border-radius:50%; background:var(--success-bg); color:var(--success); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; font-size:2rem;">
+            <i class="fas fa-check"></i>
+          </div>
+          <h2 style="color:var(--primary-maroon); font-size:1.6rem; margin-bottom:8px;">Ballot Successfully Recorded</h2>
+          <p style="color:var(--text-muted); font-size:0.95rem; margin-bottom:24px;">
+            Your ballot has been atomically committed into the official college ledger. To preserve absolute ballot secrecy, 
+            your student identity is <strong>not linked</strong> to your candidate choices.
+          </p>
+
+          <div style="background:var(--bg-alt); padding:20px; border-radius:var(--radius-md); border:1px solid var(--border-light); text-align:left; margin-bottom:24px;">
+            <div style="font-size:0.8rem; text-transform:uppercase; font-weight:700; color:var(--text-muted); margin-bottom:6px;">
+              Official SHA-256 Verification Hash
+            </div>
+            <div id="receiptHashDisplay" style="font-family:monospace; font-size:0.95rem; word-break:break-all; background:#fff; padding:12px; border-radius:var(--radius-sm); border:1px solid var(--border-light); color:var(--primary-maroon); font-weight:700;">
+              0000000000000000000000000000000000000000000000000000000000000000
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
+              Recorded At: <strong id="receiptTimestampDisplay">2026-10-23</strong>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="copyReceiptHash()">
+              <i class="fas fa-copy"></i> Copy Hash
+            </button>
+            <button class="btn btn-secondary" data-route="verify">
+              <i class="fas fa-search"></i> Test Verifier Portal
+            </button>
+            <button class="btn btn-outline" data-route="results">
+              <i class="fas fa-chart-bar"></i> View Live Results
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. VIEW: PUBLIC RECEIPT VERIFIER (P-26) -->
+    <div id="view-verify" class="app-view" style="display:none;">
+      <div style="max-width: 680px; margin: 30px auto;">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-shield-alt"></i> Public Vote Receipt Verifier</h2>
+            <span class="status-pill status-active">IMMUTABLE LEDGER</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">
+            Confirm that a ballot has been tabulated in the official election results without exposing 
+            who the voter selected. Enter your SHA-256 vote receipt hash below.
+          </p>
+
+          <div class="form-group">
+            <label class="form-label">SHA-256 Receipt Hash</label>
+            <input type="text" class="form-input" id="verifyHashInput" placeholder="Paste 64-character hexadecimal receipt hash..." style="font-family:monospace;">
+          </div>
+          <button class="btn btn-primary" onclick="verifyReceiptHash()">
+            <i class="fas fa-search"></i> Verify Inclusion in Ledger
+          </button>
+
+          <div id="verifyResultContainer" style="margin-top:24px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. VIEW: RESULTS & TABULATION (P-16) -->
+    <div id="view-results" class="app-view" style="display:none;">
+      <div class="card" style="border-left:6px solid var(--primary-gold);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+          <div>
+            <h2 id="resultsTitle" style="font-size:1.4rem; color:var(--primary-maroon); font-weight:800;">Real-Time Election Tabulation</h2>
+            <p style="color:var(--text-muted); font-size:0.9rem;">
+              Total Ballots Cast: <strong id="resultsTotalBallots" style="color:var(--primary-maroon); font-size:1.1rem;">0</strong> (Strict Integer Summation)
+            </p>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <select class="form-select" id="resultsElectionSelect" onchange="loadResultsView(this.value)" style="max-width:280px;"></select>
+            <button class="btn btn-outline btn-sm" onclick="loadResultsView(document.getElementById('resultsElectionSelect').value)">
+              <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultsContainer"></div>
+    </div>
+
+    <!-- 8. VIEW: COMELEC / ADMIN DASHBOARD (P-07) -->
+    <div id="view-admin" class="app-view" style="display:none;">
+      <div class="card-header" style="margin-bottom:24px;">
+        <div>
+          <h2 class="card-title"><i class="fas fa-cogs"></i> COMELEC & System Administration Panel</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">
+            Election lifecycle management, candidate slates, and registrar student roster ingestion.
+          </p>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-secondary btn-sm" data-route="audit">
+            <i class="fas fa-book"></i> Audit Logs
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="importSampleRoster()">
+            <i class="fas fa-file-csv"></i> Import Registrar CSV Batch
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:1.15rem; color:var(--primary-maroon); margin-bottom:16px;">
+          <i class="fas fa-sliders-h"></i> Election Scheduling & Emergency Controls
+        </h3>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Election Title</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Voting Window</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminElectionsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Exclusive: Account Registration for COSE & QUIL Members -->
+      <div class="card" style="margin-top:24px; border-left:6px solid var(--primary-gold);">
+        <div class="card-header" style="margin-bottom:16px;">
+          <div>
+            <h3 style="font-size:1.2rem; color:var(--primary-maroon); font-weight:700;">
+              <i class="fas fa-user-shield"></i> Executive &amp; Press Registration (COSE &amp; QUIL Accounts)
+            </h3>
+            <p style="color:var(--text-muted); font-size:0.85rem; margin-top:4px;">
+              Admin-restricted provisioning. General registration is closed; only administrators can register and issue credentials for Council of Student Executives (COSE) and The Quill Press Bureau observers.
+            </p>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="openAdminCreateOfficerModal()">
+            <i class="fas fa-user-plus"></i> Register New Officer
+          </button>
+        </div>
+
+        <!-- Registered Officers Table -->
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Officer / Observer Name</th>
+                <th>Organization / Role</th>
+                <th>Institutional Email</th>
+                <th>Student / Officer ID</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminOfficersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. VIEW: TAMPER-EVIDENT AUDIT LEDGER (P-22) -->
+    <div id="view-audit" class="app-view" style="display:none;">
+      <div class="card-header" style="margin-bottom:20px;">
+        <div>
+          <h2 class="card-title"><i class="fas fa-history"></i> Append-Only System Audit Ledger</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">
+            Immutable transaction records. Vote submissions are sanitized of voter identity to ensure ballot secrecy under RA 10173.
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="loadAuditLogs()">
+          <i class="fas fa-sync-alt"></i> Refresh Ledger
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Action</th>
+                <th>Entity</th>
+                <th>IP Address</th>
+                <th>Transaction Payload</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. VIEW: PRIVACY POLICY & COMPLIANCE (P-25) -->
+    <div id="view-privacy" class="app-view" style="display:none;">
+      <div class="card" style="max-width:850px; margin:0 auto; padding:36px;">
+        <h2 style="color:var(--primary-maroon); margin-bottom:12px;">Data Privacy Compliance Statement</h2>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:24px;">
+          In accordance with Republic Act No. 10173 (Data Privacy Act of 2012) and National Privacy Commission guidelines.
+        </p>
+
+        <h4 style="color:var(--primary-maroon); margin-top:20px;">1. Principle of Decoupled Ballot Secrecy</h4>
+        <p style="font-size:0.95rem; line-height:1.6; color:var(--text-main);">
+          TCC-VMS physically isolates student identity data from cast candidate choices. When a ballot is submitted, your participation is 
+          marked as <code>has_voted = TRUE</code> to prevent duplicate voting, but candidate selections are committed to an independent 
+          table with <strong>zero foreign keys</strong> to your user record.
+        </p>
+
+        <h4 style="color:var(--primary-maroon); margin-top:20px;">2. Data Minimization</h4>
+        <p style="font-size:0.95rem; line-height:1.6; color:var(--text-main);">
+          The platform collects only essential academic demographic parameters: Student ID Number, Full Name, Enrolled Department, and 
+          Institutional Email Address (`@tcc.edu.ph`). Contact numbers, home addresses, and financial records are strictly excluded.
+        </p>
+
+        <h4 style="color:var(--primary-maroon); margin-top:20px;">3. Cryptographic Verification</h4>
+        <p style="font-size:0.95rem; line-height:1.6; color:var(--text-main);">
+          Each recorded ballot generates a unique SHA-256 cryptographic receipt hash. This enables voters to independently confirm 
+          that their ballot is included in the official certified tally without exposing their individual candidate choices.
+        </p>
+      </div>
+    </div>
+
+    <!-- 11. VIEW: HIGH-TRAFFIC WAITING ROOM SIMULATION (P-27) -->
+    <div id="view-waiting-room" class="app-view" style="display:none;">
+      <div style="max-width:600px; margin:40px auto; text-align:center;">
+        <div class="card" style="padding:48px 32px; border-top:6px solid var(--primary-gold);">
+          <div style="font-size:3rem; color:var(--primary-gold); margin-bottom:16px;">
+            <i class="fas fa-hourglass-half fa-spin"></i>
+          </div>
+          <h2 style="color:var(--primary-maroon); margin-bottom:10px;">High-Traffic Waiting Room (Step 7 Contingency)</h2>
+          <p style="color:var(--text-muted); font-size:0.95rem; line-height:1.5; margin-bottom:24px;">
+            Over 3,000 students are currently voting across Tagoloan Community College. To ensure your ballot is processed 
+            without transaction loss, you have been placed in the secure ingress queue.
+          </p>
+
+          <div style="background:var(--bg-alt); padding:16px; border-radius:var(--radius-md); margin-bottom:24px;">
+            <div style="font-size:0.85rem; color:var(--text-muted);">Estimated Queue Position</div>
+            <div style="font-size:1.8rem; font-weight:800; color:var(--primary-maroon);"># 42 in Line</div>
+            <div style="font-size:0.8rem; color:var(--success); margin-top:4px;">
+              <i class="fas fa-shield-alt"></i> Selections Preserved via Client Idempotency Key
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="navigateTo('ballot')">
+            <i class="fas fa-arrow-right"></i> Advance to Voting Station
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. VIEW: COSE EXECUTIVE PORTAL (ROLE: COSE MEMBER) -->
+    <div id="view-cose" class="app-view" style="display:none;">
+      <div class="card" style="border-left:6px solid var(--primary-gold); background:linear-gradient(135deg, rgba(74,4,4,0.06) 0%, rgba(212,175,55,0.08) 100%); margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+          <div>
+            <span class="status-pill status-active" style="margin-bottom:8px;"><i class="fas fa-users-cog"></i> COSE EXECUTIVE COMMAND</span>
+            <h2 style="font-size:1.6rem; color:var(--primary-maroon); font-weight:800; margin-top:4px;">
+              Council of Student Executives (COSE) Portal
+            </h2>
+            <p style="color:var(--text-muted); font-size:0.95rem;">
+              College of Information Technology &bull; Departmental Governance &amp; Electoral Oversight
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="navigateTo('cose-turnout')">
+              <i class="fas fa-chart-pie"></i> BSIT Turnout Matrix
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="navigateTo('cose-slates')">
+              <i class="fas fa-list-ol"></i> Candidate Slates
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="navigateTo('elections')">
+              <i class="fas fa-poll"></i> Cast Ballot
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COSE Key Operational Metrics -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:20px; margin-bottom:28px;">
+        <div class="card" style="border-top:4px solid var(--primary-maroon);">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Enrolled BSIT Students</div>
+          <div style="font-size:2rem; font-weight:800; color:var(--primary-maroon); margin:6px 0;">2,450</div>
+          <div style="font-size:0.8rem; color:var(--success);"><i class="fas fa-check-circle"></i> 100% Registrar Verified</div>
+        </div>
+        <div class="card" style="border-top:4px solid var(--primary-gold);">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">BSIT Voter Participation</div>
+          <div style="font-size:2rem; font-weight:800; color:var(--primary-gold); margin:6px 0;">82.6%</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-arrow-up" style="color:var(--success);"></i> +14.2% from 2025 turnout</div>
+        </div>
+        <div class="card" style="border-top:4px solid #166534;">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Departmental Slates</div>
+          <div style="font-size:2rem; font-weight:800; color:#166534; margin:6px 0;">2 Slates</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-award"></i> ByteForce vs TechInnovators</div>
+        </div>
+        <div class="card" style="border-top:4px solid #1e3a8a;">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">COSE Accreditation</div>
+          <div style="font-size:1.4rem; font-weight:800; color:#1e3a8a; margin:10px 0;">CERTIFIED</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-shield-alt"></i> TCC COMELEC Accredited</div>
+        </div>
+      </div>
+
+      <!-- COSE Departmental Candidates Table -->
+      <div class="card">
+        <div class="card-header" style="margin-bottom:16px;">
+          <h3 class="card-title"><i class="fas fa-user-tie"></i> 2026 BSIT Departmental Executive Slate</h3>
+          <span class="status-pill status-active">COMELEC APPROVED</span>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Position</th>
+                <th>Candidate Name</th>
+                <th>Party Slate</th>
+                <th>Year &amp; Section</th>
+                <th>Platform Highlights</th>
+                <th>Accreditation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>BSIT Governor</strong></td>
+                <td>Christian Dave Gonzales</td>
+                <td><span class="role-tag" style="background:#1e3a8a; color:#fff;">ByteForce Alliance</span></td>
+                <td>3rd Year - BSIT 3A</td>
+                <td>Open Lab Hour Extension &bull; Cloud Sandbox Sponsorship</td>
+                <td><span class="status-pill status-active">ELIGIBLE</span></td>
+              </tr>
+              <tr>
+                <td><strong>BSIT Governor</strong></td>
+                <td>Kurt Daven Justoba</td>
+                <td><span class="role-tag" style="background:#78350f; color:#fff;">TechInnovators</span></td>
+                <td>3rd Year - BSIT 3B</td>
+                <td>Industry Mentorship &bull; Competitive Coding Bootcamps</td>
+                <td><span class="status-pill status-active">ELIGIBLE</span></td>
+              </tr>
+              <tr>
+                <td><strong>Vice Governor</strong></td>
+                <td>Angelie Rose Valcorza</td>
+                <td><span class="role-tag" style="background:#1e3a8a; color:#fff;">ByteForce Alliance</span></td>
+                <td>2nd Year - BSIT 2C</td>
+                <td>Peer Tutoring Center &bull; Tech Guild Welfare Fund</td>
+                <td><span class="status-pill status-active">ELIGIBLE</span></td>
+              </tr>
+              <tr>
+                <td><strong>Secretary General</strong></td>
+                <td>Joshua Paul Reyes</td>
+                <td><span class="role-tag" style="background:#78350f; color:#fff;">TechInnovators</span></td>
+                <td>2nd Year - BSIT 2A</td>
+                <td>Digital Department Minutes &bull; Transparency Ledger</td>
+                <td><span class="status-pill status-active">ELIGIBLE</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13. VIEW: COSE TURNOUT MATRIX -->
+    <div id="view-cose-turnout" class="app-view" style="display:none;">
+      <div class="card-header" style="margin-bottom:20px;">
+        <div>
+          <h2 class="card-title"><i class="fas fa-chart-pie"></i> BSIT Year-Level Turnout Matrix</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">
+            Real-time voter participation tracking across all four academic year levels of the College of Information Technology.
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('cose')">
+          <i class="fas fa-arrow-left"></i> Back to COSE Portal
+        </button>
+      </div>
+
+      <div class="card" style="margin-bottom:24px;">
+        <h3 style="font-size:1.15rem; color:var(--primary-maroon); margin-bottom:18px;">
+          <i class="fas fa-layer-group"></i> Turnout Progress by Year Level
+        </h3>
+        
+        <div style="margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; font-weight:600; font-size:0.9rem; margin-bottom:6px;">
+            <span>1st Year BSIT (Freshmen)</span>
+            <span style="color:var(--primary-maroon);">88.4% (619 / 700 Voted)</span>
+          </div>
+          <div style="height:12px; background:var(--bg-alt); border-radius:6px; overflow:hidden;">
+            <div style="width:88.4%; height:100%; background:linear-gradient(90deg, #166534, #22c55e);"></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; font-weight:600; font-size:0.9rem; margin-bottom:6px;">
+            <span>2nd Year BSIT (Sophomores)</span>
+            <span style="color:var(--primary-maroon);">84.1% (547 / 650 Voted)</span>
+          </div>
+          <div style="height:12px; background:var(--bg-alt); border-radius:6px; overflow:hidden;">
+            <div style="width:84.1%; height:100%; background:linear-gradient(90deg, var(--primary-maroon), var(--primary-gold));"></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; font-weight:600; font-size:0.9rem; margin-bottom:6px;">
+            <span>3rd Year BSIT (Juniors)</span>
+            <span style="color:var(--primary-maroon);">80.5% (483 / 600 Voted)</span>
+          </div>
+          <div style="height:12px; background:var(--bg-alt); border-radius:6px; overflow:hidden;">
+            <div style="width:80.5%; height:100%; background:linear-gradient(90deg, #1e3a8a, #3b82f6);"></div>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; font-weight:600; font-size:0.9rem; margin-bottom:6px;">
+            <span>4th Year BSIT (Seniors &amp; Capstone Groups)</span>
+            <span style="color:var(--primary-maroon);">76.0% (380 / 500 Voted)</span>
+          </div>
+          <div style="height:12px; background:var(--bg-alt); border-radius:6px; overflow:hidden;">
+            <div style="width:76%; height:100%; background:linear-gradient(90deg, #08519C, #3182BD);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 14. VIEW: COSE CANDIDATE SLATES -->
+    <div id="view-cose-slates" class="app-view" style="display:none;">
+      <div class="card-header" style="margin-bottom:20px;">
+        <div>
+          <h2 class="card-title"><i class="fas fa-file-signature"></i> COSE Departmental Slates &amp; Platforms</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">
+            Official party platforms and manifesto commitments for the 2026 COSE Executive Council.
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('cose')">
+          <i class="fas fa-arrow-left"></i> Back to COSE Portal
+        </button>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:24px;">
+        <div class="card" style="border-top:5px solid #1e3a8a;">
+          <h3 style="color:#1e3a8a; font-size:1.3rem; margin-bottom:8px;">
+            <i class="fas fa-laptop-code"></i> ByteForce Alliance
+          </h3>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+            <em>"Empowering IT Innovators through Modern Infrastructure &amp; Academic Support"</em>
+          </p>
+          <ul style="line-height:1.8; font-size:0.9rem; color:var(--text-main); padding-left:20px;">
+            <li>24/7 Extended Computer Laboratory access for Capstone researchers</li>
+            <li>Free certifications in AWS, Azure, and Google Cloud Fundamentals</li>
+            <li>Departmental Hackathon with cash prize pool and corporate hiring sponsors</li>
+            <li>Zero-cost thesis printing and research paper publishing subsidies</li>
+          </ul>
+        </div>
+
+        <div class="card" style="border-top:5px solid #78350f;">
+          <h3 style="color:#78350f; font-size:1.3rem; margin-bottom:8px;">
+            <i class="fas fa-microchip"></i> TechInnovators Slate
+          </h3>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+            <em>"Bridging the Classroom to Industry: Hands-On Mastery &amp; Community Impact"</em>
+          </p>
+          <ul style="line-height:1.8; font-size:0.9rem; color:var(--text-main); padding-left:20px;">
+            <li>Weekly alumni developer code reviews and portfolio mentoring sessions</li>
+            <li>Open-source software guild for TCC campus management tools</li>
+            <li>Emergency student equipment loaner bank (laptops, microcontrollers)</li>
+            <li>Community outreach IT literacy bootcamps in Tagoloan barangays</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 15. VIEW: QUIL MEDIA & PRESS BUREAU (ROLE: QUIL MEMBER) -->
+    <div id="view-quil" class="app-view" style="display:none;">
+      <div class="card" style="border-left:6px solid #1e3a8a; background:linear-gradient(135deg, rgba(30,58,138,0.06) 0%, rgba(212,175,55,0.08) 100%); margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+          <div>
+            <span class="status-pill status-active" style="margin-bottom:8px; background:#1e3a8a;"><i class="fas fa-feather-alt"></i> THE QUILL &bull; CAMPUS PRESS BUREAU</span>
+            <h2 style="font-size:1.6rem; color:var(--primary-maroon); font-weight:800; margin-top:4px;">
+              The Quill (QUIL) Media Desk
+            </h2>
+            <p style="color:var(--text-muted); font-size:0.95rem;">
+              Official Student Publication &bull; Independent Election Coverage, Fact-Checking &amp; Press Dispatches
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="navigateTo('quil-bulletin')">
+              <i class="fas fa-newspaper"></i> Live Newsroom
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="navigateTo('quil-factcheck')">
+              <i class="fas fa-check-double"></i> Fact-Check Hub
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="navigateTo('audit')">
+              <i class="fas fa-shield-alt"></i> Observer Ledger
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIL Editorial Metrics -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:20px; margin-bottom:28px;">
+        <div class="card" style="border-top:4px solid #1e3a8a;">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Accredited Journalists</div>
+          <div style="font-size:2rem; font-weight:800; color:#1e3a8a; margin:6px 0;">12 Staffers</div>
+          <div style="font-size:0.8rem; color:var(--success);"><i class="fas fa-id-badge"></i> COMELEC Media Badged</div>
+        </div>
+        <div class="card" style="border-top:4px solid var(--primary-gold);">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Press Dispatches</div>
+          <div style="font-size:2rem; font-weight:800; color:var(--primary-gold); margin:6px 0;">8 Bulletins</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-clock"></i> Updated 5 mins ago</div>
+        </div>
+        <div class="card" style="border-top:4px solid #166534;">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Fact-Checked Claims</div>
+          <div style="font-size:2rem; font-weight:800; color:#166534; margin:6px 0;">100%</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-shield-alt"></i> All Candidate Statements Verified</div>
+        </div>
+        <div class="card" style="border-top:4px solid var(--primary-maroon);">
+          <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Ledger Integrity Status</div>
+          <div style="font-size:1.4rem; font-weight:800; color:var(--success); margin:10px 0;">UNCOMPROMISED</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-lock"></i> 0 Hash Collisions Detected</div>
+        </div>
+      </div>
+
+      <!-- Quick Press Release Generator -->
+      <div class="card" style="margin-bottom:24px;">
+        <div class="card-header" style="margin-bottom:12px;">
+          <h3 class="card-title"><i class="fas fa-broadcast-tower"></i> Generate Certified Campus Press Bulletin</h3>
+          <span class="status-pill status-active">LIVE PRESS WIRE</span>
+        </div>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">
+          Instantly generate the official signed election coverage bulletin for publication across college media channels.
+        </p>
+        <div style="background:var(--bg-alt); padding:16px; border-radius:var(--radius-sm); border-left:4px solid var(--primary-gold); font-family:serif; line-height:1.7; font-size:0.95rem; margin-bottom:16px;">
+          <strong>TAGOLOAN, MISAMIS ORIENTAL — [OFFICIAL ELECTION BULLETIN #04]</strong><br>
+          <em>The Quill Editorial Board certifies that campus voting for the 2026 Supreme Student Council and COSE Departmental Elections is actively underway under strictly supervised, transparent conditions. Over 10,000 eligible students have registered, with atomic integer tabulation running flawlessly. Turnout in the College of Information Technology leads all academic divisions at 82.6%.</em>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-gold btn-sm" onclick="showNotification('Official Press Bulletin #04 broadcast to campus newsfeed!', 'success')">
+            <i class="fas fa-paper-plane"></i> Publish Bulletin to Campus Board
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('results')">
+            <i class="fas fa-chart-line"></i> Verify Real-Time Tallies
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 16. VIEW: QUIL LIVE NEWSROOM DISPATCHES -->
+    <div id="view-quil-bulletin" class="app-view" style="display:none;">
+      <div class="card-header" style="margin-bottom:20px;">
+        <div>
+          <h2 class="card-title"><i class="fas fa-rss"></i> The Quill &bull; Live Election Wire</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">
+            Minute-by-minute updates from student journalists deployed across Tagoloan Community College voting stations.
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('quil')">
+          <i class="fas fa-arrow-left"></i> Back to Press Bureau
+        </button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div style="padding-bottom:16px; border-bottom:1px solid var(--border-light);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="role-tag" style="background:#166534; color:#fff;">PRESS FLASH &bull; 09:30 AM</span>
+              <span style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-user-edit"></i> By Kurt Justoba, The Quill</span>
+            </div>
+            <h4 style="color:var(--primary-maroon); font-size:1.1rem; margin-bottom:6px;">
+              College of Information Technology Records Historic Turnout Peak
+            </h4>
+            <p style="font-size:0.9rem; color:var(--text-main); line-height:1.6;">
+              Voter ingress into the TCC-VMS platform crossed 80% participation among BSIT students within the first morning session. Electoral observers report seamless blind token issuance and instantaneous cryptographic receipt generation.
+            </p>
+          </div>
+
+          <div style="padding-bottom:16px; border-bottom:1px solid var(--border-light);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="role-tag" style="background:#1e3a8a; color:#fff;">OFFICIAL STATEMENT &bull; 08:45 AM</span>
+              <span style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-user-shield"></i> TCC COMELEC Oversight</span>
+            </div>
+            <h4 style="color:var(--primary-maroon); font-size:1.1rem; margin-bottom:6px;">
+              COMELEC Reaffirms RA 10173 Voter Anonymity Architecture
+            </h4>
+            <p style="font-size:0.9rem; color:var(--text-main); line-height:1.6;">
+              Commissioner De Vera emphasized to press representatives that the ballot database remains strictly isolated with zero foreign keys linking voter records to ballot choices, fully complying with national statutory privacy mandates.
+            </p>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="role-tag" style="background:#3182BD; color:#fff;">CAMPUS POLLS &bull; 08:00 AM</span>
+              <span style="font-size:0.8rem; color:var(--text-muted);"><i class="fas fa-camera"></i> Editorial News Desk</span>
+            </div>
+            <h4 style="color:var(--primary-maroon); font-size:1.1rem; margin-bottom:6px;">
+              Virtual Polling Stations Open Promptly with Zero Downtime
+            </h4>
+            <p style="font-size:0.9rem; color:var(--text-main); line-height:1.6;">
+              All registered student voters across Baluarte campus are now authorized to cast ballots through mobile and desktop terminals with automated tie prevention and zero floating-point arithmetic.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 17. VIEW: QUIL FACT-CHECK HUB -->
+    <div id="view-quil-factcheck" class="app-view" style="display:none;">
+      <div class="card-header" style="margin-bottom:20px;">
+        <div>
+          <h2 class="card-title"><i class="fas fa-check-double"></i> The Quill &bull; Candidate Manifesto Fact-Checker</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">
+            Rigorous non-partisan journalistic analysis of campaign platform commitments for Tagoloan student voters.
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="navigateTo('quil')">
+          <i class="fas fa-arrow-left"></i> Back to Press Bureau
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Candidate / Position</th>
+                <th>Campaign Platform Claim</th>
+                <th>Institutional Feasibility</th>
+                <th>Fact-Check Rating</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Gonzales (BSIT Governor)</strong></td>
+                <td>24/7 Extended Computer Laboratory Access during Capstone weeks</td>
+                <td>Pre-approved by CIT Department Chair &amp; Campus Security protocols</td>
+                <td><span class="status-pill status-active" style="background:#166534;"><i class="fas fa-check"></i> VERIFIED &amp; FEASIBLE</span></td>
+              </tr>
+              <tr>
+                <td><strong>Justoba (BSIT Governor)</strong></td>
+                <td>Zero-cost Cloud Sandbox credits sponsored by industry tech partners</td>
+                <td>Formal sponsorship discussions completed with local software alliance</td>
+                <td><span class="status-pill status-active" style="background:#166534;"><i class="fas fa-check"></i> VERIFIED &amp; FEASIBLE</span></td>
+              </tr>
+              <tr>
+                <td><strong>Valcorza (Vice Governor)</strong></td>
+                <td>Establishment of Student Peer Tutoring Guild for algorithms &amp; database courses</td>
+                <td>Faculty advisers assigned; curriculum integration aligned with BSIT syllabus</td>
+                <td><span class="status-pill status-active" style="background:#166534;"><i class="fas fa-check"></i> VERIFIED</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 18. VIEW: VOTING ARCHITECTURE PAGE (/architecture) -->
+    <div id="view-architecture" class="app-view" style="display:none;">
+      <div class="page-banner">
+        <div>
+          <span class="section-eyebrow"><i class="fas fa-sitemap"></i> /architecture &bull; System Blueprint</span>
+          <h2>Cryptographic E-Voting Architecture</h2>
+          <p>End-to-end breakdown of how Tagoloan Community College's Voting Management System guarantees ballot anonymity, single-vote enforcement, and deterministic tabulation.</p>
+        </div>
+        <div class="page-banner-actions">
+          <a href="/elections" class="btn btn-gold btn-sm" data-route="elections"><i class="fas fa-vote-yea"></i> Cast Ballot</a>
+          <a href="/" class="btn btn-glass-dark btn-sm" data-route="landing"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        </div>
+      </div>
+
+      <div class="process-grid" style="margin-bottom:28px;">
+        <div class="process-step">
+          <div class="process-step-top">
+            <span class="process-num">STAGE 01</span>
+            <span class="process-icon"><i class="fas fa-id-card"></i></span>
+          </div>
+          <h4>Registrar Identity Check</h4>
+          <p>Students sign in using official <code>@tcc.edu.ph</code> credentials cross-checked against the certified Registrar CSV roster and department enrollment records.</p>
+        </div>
+        <div class="process-step">
+          <div class="process-step-top">
+            <span class="process-num">STAGE 02</span>
+            <span class="process-icon"><i class="fas fa-key"></i></span>
+          </div>
+          <h4>Blind Authorization Token</h4>
+          <p>Upon starting a ballot, the server issues a single-use ephemeral BAT and flags <code>has_voted</code> separately so the ballot payload carries zero identity fields.</p>
+        </div>
+        <div class="process-step">
+          <div class="process-step-top">
+            <span class="process-num">STAGE 03</span>
+            <span class="process-icon"><i class="fas fa-database"></i></span>
+          </div>
+          <h4>Atomic Row-Locked Commit</h4>
+          <p>Candidate selections are inserted inside an ACID transaction using <code>SELECT ... FOR UPDATE</code> and strict integer counters with automated tie detection.</p>
+        </div>
+        <div class="process-step">
+          <div class="process-step-top">
+            <span class="process-num">STAGE 04</span>
+            <span class="process-icon"><i class="fas fa-receipt"></i></span>
+          </div>
+          <h4>SHA-256 Receipt Verification</h4>
+          <p>Voters receive a 64-character SHA-256 receipt hash that proves ledger inclusion publicly on <code>/verify</code> without revealing who they voted for.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-layer-group"></i> Architectural Security Guarantees</h3>
+          <a href="/integrity" class="btn btn-outline btn-sm" data-route="integrity">View Technical Specs <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Mechanism</th>
+                <th>Threat Mitigated</th>
+                <th>Verification Route</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Authentication</strong></td>
+                <td>Registrar Roster + Argon2id/bcrypt</td>
+                <td>Ghost voters &amp; unauthorized self-registration</td>
+                <td><a href="/login" class="feature-link" data-route="login">/login</a></td>
+              </tr>
+              <tr>
+                <td><strong>Ballot Secrecy</strong></td>
+                <td>Decoupled BAT + Zero Voter Foreign Keys</td>
+                <td>Database correlation &amp; vote-buying coercion</td>
+                <td><a href="/privacy" class="feature-link" data-route="privacy">/privacy</a></td>
+              </tr>
+              <tr>
+                <td><strong>Tabulation</strong></td>
+                <td>Strict Integer Summation + Row Locking</td>
+                <td>Floating-point drift &amp; race-condition double tallies</td>
+                <td><a href="/results" class="feature-link" data-route="results">/results</a></td>
+              </tr>
+              <tr>
+                <td><strong>Ingress Resilience</strong></td>
+                <td>Idempotency Key + High-Traffic Queue</td>
+                <td>3,000+ concurrent student traffic spikes</td>
+                <td><a href="/waiting-room" class="feature-link" data-route="waiting-room">/waiting-room</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 19. VIEW: TCC SUPREME STUDENT COUNCIL PAGE (/ssc) -->
+    <div id="view-ssc" class="app-view" style="display:none;">
+      <div class="page-banner">
+        <div>
+          <span class="section-eyebrow"><i class="fas fa-landmark"></i> /ssc &bull; Student Governance</span>
+          <h2>Tagoloan Community College Supreme Student Council</h2>
+          <p>The highest elected student governing body at Tagoloan Community College, operating under the Office of the Dean of Student Affairs and Services.</p>
+        </div>
+        <div class="page-banner-actions">
+          <a href="/elections" class="btn btn-gold btn-sm" data-route="elections"><i class="fas fa-vote-yea"></i> Vote in SSC Elections</a>
+          <a href="/" class="btn btn-glass-dark btn-sm" data-route="landing"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        </div>
+      </div>
+
+      <div class="ssc-mandates-grid" style="margin-bottom:28px;">
+        <article class="card" style="margin-bottom:0;">
+          <div class="mandate-icon"><i class="fas fa-university"></i></div>
+          <h3 style="font-size:1.1rem; color:#0f172a; margin-bottom:8px;">Board of Trustees Representation</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted); line-height:1.6;">
+            The SSC President sits as an official voting representative on the TCC Board of Trustees—the college's highest policymaking body—advocating for student welfare alongside the Municipal Mayor (Chairperson), College President, and faculty/alumni representatives.
+          </p>
+        </article>
+
+        <article class="card" style="margin-bottom:0;">
+          <div class="mandate-icon"><i class="fas fa-clipboard-check"></i></div>
+          <h3 style="font-size:1.1rem; color:#0f172a; margin-bottom:8px;">Reviewing &amp; Endorsing Student Activities</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted); line-height:1.6;">
+            Coordinates with departmental Student Body Organizations (SBOs) to review proposals for campus assemblies, foundation booths, and student-led projects before endorsement to the Dean of Student Affairs and Services (Mr. Leoneil R. Sulapas, MAED).
+          </p>
+        </article>
+
+        <article class="card" style="margin-bottom:0;">
+          <div class="mandate-icon"><i class="fas fa-hands-helping"></i></div>
+          <h3 style="font-size:1.1rem; color:#0f172a; margin-bottom:8px;">Community Outreach &amp; Campus Programs</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted); line-height:1.6;">
+            Spearheads campus-wide orientations, student welfare drives, and community extension programs—including local youth literacy and outreach partnerships in Barangay Baluarte alongside NSTP coordinators.
+          </p>
+        </article>
+
+        <article class="card" style="margin-bottom:0;">
+          <div class="mandate-icon"><i class="fas fa-bullhorn"></i></div>
+          <h3 style="font-size:1.1rem; color:#0f172a; margin-bottom:8px;">Advocacy &amp; Institutional Communication</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted); line-height:1.6;">
+            Serves as the formal communication bridge between students and college administration, escalating academic and facility concerns, upholding the TCC Student Handbook, and fostering transparent campus leadership.
+          </p>
+        </article>
+      </div>
+
+      <div class="card" style="border-left:5px solid #3182BD;">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-balance-scale"></i> Institutional Distinction: COSE vs. SSC</h3>
+          <a href="/portals" class="btn btn-outline btn-sm" data-route="portals">Explore Role Portals</a>
+        </div>
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:20px;">
+          <div style="background:#f8fafc; border:1px solid var(--border-light); border-radius:14px; padding:18px;">
+            <span class="spec-pill" style="margin-bottom:10px; display:inline-block;">ELECTORAL COMMISSION</span>
+            <h4 style="color:#08519C; margin-bottom:6px;">COSE / COMELEC Oversight</h4>
+            <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.6;">
+              Administers electoral rules, candidate accreditation, voting windows, tabulation verification, and official proclamation of winning student leaders.
+            </p>
+          </div>
+          <div style="background:#EFF3FF; border:1px solid #9ECAE1; border-radius:14px; padding:18px;">
+            <span class="spec-pill" style="margin-bottom:10px; display:inline-block; background:#08519C; color:#fff;">ELECTED GOVERNMENT</span>
+            <h4 style="color:#08519C; margin-bottom:6px;">TCC Supreme Student Council (SSC)</h4>
+            <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.6;">
+              The elected executive and legislative student government that takes office after proclamation to manage day-to-day student governance, SBO endorsements, and campus representation.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 20. VIEW: VERIFIABLE INTEGRITY SPECS PAGE (/integrity) -->
+    <div id="view-integrity" class="app-view" style="display:none;">
+      <div class="page-banner">
+        <div>
+          <span class="section-eyebrow"><i class="fas fa-microchip"></i> /integrity &bull; Technical Specifications</span>
+          <h2>Verifiable Electoral Integrity</h2>
+          <p>Deep-dive into the three core capstone innovations powering TCC-VMS: Decoupled Ballot Secrecy, Atomic Integer Tabulation, and RA 10173 Data Privacy Compliance.</p>
+        </div>
+        <div class="page-banner-actions">
+          <a href="/verify" class="btn btn-gold btn-sm" data-route="verify"><i class="fas fa-receipt"></i> Test Receipt Verifier</a>
+          <a href="/" class="btn btn-glass-dark btn-sm" data-route="landing"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        </div>
+      </div>
+
+      <div class="innovations-grid" style="margin-bottom:28px;">
+        <article class="feature-card">
+          <div class="feature-card-top">
+            <span class="feature-tag">01 &bull; PRIVACY</span>
+            <div class="feature-icon"><i class="fas fa-user-secret"></i></div>
+          </div>
+          <h3>Decoupled Ballot Secrecy</h3>
+          <p>
+            Participation tracking (<code>voter_participation</code>) and cast choices (<code>anonymous_ballots</code>) are physically isolated with <strong>zero foreign key references</strong> between student records and selections.
+          </p>
+          <div class="feature-meta">
+            <span class="spec-pill">Zero Foreign Keys</span>
+            <span class="spec-pill">Single-Use BAT</span>
+          </div>
+          <a href="/privacy" class="feature-link" data-route="privacy">Open RA 10173 Policy <i class="fas fa-arrow-right"></i></a>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card-top">
+            <span class="feature-tag">02 &bull; ACCURACY</span>
+            <div class="feature-icon"><i class="fas fa-calculator"></i></div>
+          </div>
+          <h3>Atomic Integer Tabulation</h3>
+          <p>
+            All tallies use strict 64-bit integer summation protected by transactional row locks (<code>SELECT ... FOR UPDATE</code>), eliminating floating-point drift and automatically flagging exact ties.
+          </p>
+          <div class="feature-meta">
+            <span class="spec-pill">ACID Row Locking</span>
+            <span class="spec-pill">Auto Tie Detection</span>
+          </div>
+          <a href="/results" class="feature-link" data-route="results">Open Live Tabulation <i class="fas fa-arrow-right"></i></a>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-card-top">
+            <span class="feature-tag">03 &bull; COMPLIANCE</span>
+            <div class="feature-icon"><i class="fas fa-file-contract"></i></div>
+          </div>
+          <h3>RA 10173 Compliance</h3>
+          <p>
+            Enforces Philippine Data Privacy Act minimization—collecting only Student ID, Full Name, Department, and <code>@tcc.edu.ph</code> email—backed by Argon2id hashing and append-only audit logs.
+          </p>
+          <div class="feature-meta">
+            <span class="spec-pill">Data Minimization</span>
+            <span class="spec-pill">SHA-256 Ledger</span>
+          </div>
+          <a href="/verify" class="feature-link" data-route="verify">Verify Ballot Hash <i class="fas fa-arrow-right"></i></a>
+        </article>
+      </div>
+    </div>
+
+    <!-- 21. VIEW: CAMPUS PORTALS DIRECTORY PAGE (/portals) -->
+    <div id="view-portals" class="app-view" style="display:none;">
+      <div class="page-banner">
+        <div>
+          <span class="section-eyebrow"><i class="fas fa-layer-group"></i> /portals &bull; Role-Based Access Control</span>
+          <h2>Dedicated Campus Portals Directory</h2>
+          <p>TCC-VMS enforces strict Role-Based Access Control (RBAC) across four institutional roles. Preview any portal below or sign in with your official credentials.</p>
+        </div>
+        <div class="page-banner-actions">
+          <a href="/login" class="btn btn-gold btn-sm" data-route="login"><i class="fas fa-sign-in-alt"></i> Institutional Sign In</a>
+          <a href="/" class="btn btn-glass-dark btn-sm" data-route="landing"><i class="fas fa-arrow-left"></i> Back to Home</a>
+        </div>
+      </div>
+
+      <div class="portals-grid" style="margin-bottom:28px;">
+        <div class="portal-card">
+          <div class="portal-badge portal-student"><i class="fas fa-user-graduate"></i></div>
+          <h4>Student Voter</h4>
+          <p>Access eligible campus and departmental polls, cast decoupled anonymous ballots, and verify SHA-256 receipts.</p>
+          <button type="button" class="portal-action" onclick="loginAsRole('student')">Enter Student Portal <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="portal-card">
+          <div class="portal-badge portal-admin"><i class="fas fa-shield-alt"></i></div>
+          <h4>COMELEC Admin</h4>
+          <p>Control election states (Active / Paused / Closed), import registrar CSV batches, audit logs, and provision COSE/QUIL accounts.</p>
+          <button type="button" class="portal-action" onclick="loginAsRole('admin')">Enter Admin Panel <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="portal-card">
+          <div class="portal-badge portal-cose"><i class="fas fa-users-cog"></i></div>
+          <h4>COSE Officer</h4>
+          <p>Monitor BSIT year-level voter turnout matrices, view COMELEC-approved candidate slates, and review departmental manifestos.</p>
+          <button type="button" class="portal-action" onclick="loginAsRole('cose')">Enter COSE Portal <i class="fas fa-arrow-right"></i></button>
+        </div>
+        <div class="portal-card">
+          <div class="portal-badge portal-quil"><i class="fas fa-feather-alt"></i></div>
+          <h4>The Quill Press</h4>
+          <p>Broadcast certified campus election bulletins, publish live newsroom dispatches, fact-check manifestos, and audit ledger hashes.</p>
+          <button type="button" class="portal-action" onclick="loginAsRole('quil')">Enter Press Bureau <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title"><i class="fas fa-user-lock"></i> Portal Route &amp; Permissions Matrix</h3>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Role</th>
+                <th>Demo Institutional Account</th>
+                <th>Dedicated Routes</th>
+                <th>Primary Capabilities</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Student Voter</strong></td>
+                <td><code>student@tcc.edu.ph</code></td>
+                <td><code>/elections</code>, <code>/ballot</code>, <code>/receipt</code>, <code>/verify</code></td>
+                <td>Cast anonymous ballot &amp; verify SHA-256 hash</td>
+              </tr>
+              <tr>
+                <td><strong>COMELEC Admin</strong></td>
+                <td><code>admin@tcc.edu.ph</code></td>
+                <td><code>/admin</code>, <code>/audit</code>, <code>/waiting-room</code></td>
+                <td>Election lifecycle, CSV roster import &amp; officer provisioning</td>
+              </tr>
+              <tr>
+                <td><strong>COSE Officer</strong></td>
+                <td><code>cose@tcc.edu.ph</code></td>
+                <td><code>/cose</code>, <code>/cose/turnout</code>, <code>/cose/slates</code></td>
+                <td>BSIT turnout analytics &amp; departmental slate oversight</td>
+              </tr>
+              <tr>
+                <td><strong>The Quill Press</strong></td>
+                <td><code>quil@tcc.edu.ph</code></td>
+                <td><code>/quil</code>, <code>/quil/bulletin</code>, <code>/quil/factcheck</code></td>
+                <td>Live press wire, manifesto fact-checking &amp; audit observer</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Ballot Review & Multi-Step Confirmation Modal (P-13) -->
+  <div class="modal-overlay" id="ballotReviewModal" style="display:none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fas fa-clipboard-check"></i> Confirm Ballot Selections</h3>
+        <button onclick="closeReviewModal()" style="background:transparent; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:16px;">
+          Please review your candidate choices carefully before final submission:
+        </p>
+        <div id="reviewSelectionList"></div>
+        <div style="background:var(--warning-bg); color:var(--warning); padding:14px; border-radius:var(--radius-sm); font-size:0.85rem; margin-top:16px;">
+          <i class="fas fa-exclamation-triangle"></i> <strong>Important Election Rule:</strong> Once confirmed, your single-use Ballot Authorization Token (BAT) will be permanently consumed. You cannot change your vote.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" onclick="closeReviewModal()">Back to Edit</button>
+        <button class="btn btn-gold btn-sm" onclick="submitDecoupledBallot()">
+          <i class="fas fa-lock"></i> Confirm & Atomically Cast Ballot
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voter Activation Modal (P-03 / P-18) -->
+  <!-- Admin Create Officer Modal (Exclusive Registration for COSE & QUIL) -->
+  <div class="modal-overlay" id="adminCreateOfficerModal" style="display:none;">
+    <div class="modal-card" style="max-width:550px;">
+      <div class="modal-header">
+        <h3><i class="fas fa-user-plus"></i> Register Official Account (COSE / QUIL)</h3>
+        <button onclick="closeAdminCreateOfficerModal()" style="background:transparent; border:none; color:#fff; font-size:1.2rem; cursor:pointer;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">
+          Create accredited access credentials for Council of Student Executives (COSE) officers or The Quill press journalists.
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">Account Role / Organization <span style="color:var(--primary-maroon);">*</span></label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px;">
+            <label style="border:1.5px solid var(--border-light); border-radius:var(--radius-md); padding:10px; cursor:pointer; display:flex; align-items:center; gap:8px;">
+              <input type="radio" name="officerRole" value="cose" checked onchange="handleRoleSelectionChange('cose')">
+              <div>
+                <strong style="color:#1e3a8a; font-size:0.9rem;">COSE Member</strong>
+                <div style="font-size:0.75rem; color:var(--text-muted);">IT Executive Council</div>
+              </div>
+            </label>
+            <label style="border:1.5px solid var(--border-light); border-radius:var(--radius-md); padding:10px; cursor:pointer; display:flex; align-items:center; gap:8px;">
+              <input type="radio" name="officerRole" value="quil" onchange="handleRoleSelectionChange('quil')">
+              <div>
+                <strong style="color:#065f46; font-size:0.9rem;">QUIL Member</strong>
+                <div style="font-size:0.75rem; color:var(--text-muted);">The Quill Media Observer</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Full Name <span style="color:var(--primary-maroon);">*</span></label>
+          <input type="text" class="form-input" id="officerFullName" placeholder="e.g. John Michael Doe" required>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Student / Officer ID <span style="color:var(--primary-maroon);">*</span></label>
+            <input type="text" class="form-input" id="officerStudentId" placeholder="e.g. 2023-01892" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Institutional Email <span style="color:var(--primary-maroon);">*</span></label>
+            <input type="email" class="form-input" id="officerEmail" placeholder="e.g. j.doe@tcc.edu.ph" required>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Department / College</label>
+            <input type="text" class="form-input" id="officerDepartment" value="College of Information Technology">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Official Designation / Title</label>
+            <input type="text" class="form-input" id="officerDesignation" placeholder="e.g. Executive Secretary" value="COSE Executive Officer">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Initial Password <span style="color:var(--primary-maroon);">*</span></label>
+          <input type="password" class="form-input" id="officerPassword" value="TccOfficer@2026" required>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Default: <code>TccOfficer@2026</code> (Can be customized)</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" onclick="closeAdminCreateOfficerModal()">Cancel</button>
+        <button class="btn btn-primary btn-sm" onclick="handleAdminCreateOfficerSubmit()">
+          <i class="fas fa-check-circle"></i> Create &amp; Issue Account
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Element -->
+  <div class="notification-toast" id="appNotificationToast"></div>
+
+  <!-- Institutional Footer -->
+  <footer class="main-footer">
+    <div class="footer-content">
+      <div class="footer-col">
+        <h4>Tagoloan Community College</h4>
+        <p>College of Information Technology<br>Baluarte, Tagoloan, Misamis Oriental, 9001<br>Republic of the Philippines</p>
+      </div>
+      <div class="footer-col">
+        <h4>Student Electoral Commission</h4>
+        <p>TCC COMELEC Oversight Board<br>Email: <code>comelec@tcc.edu.ph</code><br>Helpdesk: <code>support@tcc.edu.ph</code></p>
+      </div>
+      <div class="footer-col">
+        <h4>System Governance</h4>
+        <p>
+          <a href="/ssc" data-route="ssc">TCC Supreme Student Council</a><br>
+          <a href="/architecture" data-route="architecture">E-Voting Architecture</a><br>
+          <a href="/integrity" data-route="integrity">Verifiable Integrity Specs</a><br>
+          <a href="/portals" data-route="portals">Campus Portals Directory</a><br>
+          <a href="/privacy" data-route="privacy">RA 10173 Privacy Notice</a><br>
+          <a href="/verify" data-route="verify">Receipt Hash Verifier</a><br>
+          <a href="/waiting-room" data-route="waiting-room">High-Traffic Ingress Portal</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Tagoloan Community College. All rights reserved.
+    </div>
+  </footer>
+
+  <script src="/js/mock-api.js"></script>
+  <script src="/js/app.js"></script>
+  <script>
+    async function handleManualLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      await fastLogin(email, password);
+    }
+
+    // Mobile navigation drawer toggle
+    document.addEventListener('DOMContentLoaded', () => {
+      const mobileToggle = document.getElementById('mobileNavToggle');
+      const navLinks = document.getElementById('mainNavLinks');
+      if (mobileToggle && navLinks) {
+        mobileToggle.addEventListener('click', () => {
+          const isOpen = navLinks.classList.toggle('open');
+          mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          mobileToggle.innerHTML = isOpen ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+        });
+        navLinks.addEventListener('click', (e) => {
+          if (e.target.closest('.nav-link') && navLinks.classList.contains('open')) {
+            navLinks.classList.remove('open');
+            mobileToggle.setAttribute('aria-expanded', 'false');
+            mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

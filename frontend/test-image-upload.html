@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Image Upload</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .upload-form {
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .preview {
+            margin-top: 20px;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+<link rel="stylesheet" href="/css/blue-theme-override.css">
+</head>
+<body>
+    <h1>Test Image Upload</h1>
+    
+    <div class="upload-form">
+        <h2>Upload Image</h2>
+        <form id="uploadForm">
+            <div>
+                <label for="title">Title:</label><br>
+                <input type="text" id="title" name="title" required><br><br>
+            </div>
+            
+            <div>
+                <label for="description">Description:</label><br>
+                <textarea id="description" name="description"></textarea><br><br>
+            </div>
+            
+            <div>
+                <label for="link">Link (optional):</label><br>
+                <input type="url" id="link" name="link"><br><br>
+            </div>
+            
+            <div>
+                <label for="image">Image:</label><br>
+                <input type="file" id="image" name="image" accept="image/*" required><br><br>
+            </div>
+            
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+    
+    <div class="preview">
+        <h2>Uploaded Images</h2>
+        <div id="uploadedImages"></div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('title', document.getElementById('title').value);
+            formData.append('description', document.getElementById('description').value);
+            formData.append('link', document.getElementById('link').value);
+            formData.append('image', document.getElementById('image').files[0]);
+            
+            try {
+                const response = await fetch('/api/slider', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    alert('Upload successful!');
+                    loadSliderItems();
+                } else {
+                    const error = await response.json();
+                    alert('Upload failed: ' + error.error);
+                }
+            } catch (error) {
+                alert('Upload failed: ' + error.message);
+            }
+        });
+        
+        async function loadSliderItems() {
+            try {
+                const response = await fetch('/api/slider');
+                if (response.ok) {
+                    const sliderItems = await response.json();
+                    const container = document.getElementById('uploadedImages');
+                    
+                    container.innerHTML = '';
+                    
+                    sliderItems.forEach(item => {
+                        const div = document.createElement('div');
+                        div.style.border = '1px solid #eee';
+                        div.style.padding = '10px';
+                        div.style.marginBottom = '10px';
+                        
+                        div.innerHTML = `
+                            <h3>${item.title}</h3>
+                            <p>${item.description || 'No description'}</p>
+                            ${item.link ? `<p><a href="${item.link}" target="_blank">Link</a></p>` : ''}
+                            <img src="${item.imageUrl}" alt="${item.title}" style="max-width: 300px;">
+                            <p><small>Uploaded at: ${new Date(item.createdAt).toLocaleString()}</small></p>
+                        `;
+                        
+                        container.appendChild(div);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading slider items:', error);
+            }
+        }
+        
+        // Load existing slider items
+        loadSliderItems();
+    </script>
+<script src="/js/assistive-touch.js"></script>
+</body>
+</html>

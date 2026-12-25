@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - TCC E-Voting System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff !important;
+            color: #0f172a;
+        }
+        .auth-page-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px;
+            background: #ffffff !important;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 520px;
+            background: #ffffff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(5, 54, 107, 0.35);
+            border: 1px solid #C6DBEF;
+        }
+        .auth-header {
+            background: linear-gradient(135deg, #08519C, #3182BD);
+            color: #fff;
+            padding: 24px 28px 20px;
+            text-align: center;
+            border-bottom: 3px solid #9ECAE1;
+        }
+        .auth-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(158, 202, 225, 0.22);
+            color: #EFF3FF;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+        .auth-header h1 { font-size: 1.45rem; margin-bottom: 4px; }
+        .auth-header p { font-size: 0.9rem; opacity: 0.88; }
+        .auth-body { padding: 24px 28px 26px; }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .form-group { margin-bottom: 14px; }
+        .form-group label {
+            display: block;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1.5px solid #ddd;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            background: #fff;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #3182BD;
+            box-shadow: 0 0 0 3px rgba(49, 130, 189, 0.16);
+        }
+        .design-note {
+            font-size: 0.8rem;
+            color: #08519C;
+            background: #EFF3FF;
+            border: 1px solid #C6DBEF;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 16px;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #08519C, #3182BD);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.16s ease;
+        }
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(8, 81, 156, 0.3);
+        }
+        .auth-footer {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 0.88rem;
+            color: #555;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .auth-footer a {
+            color: #08519C;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-footer a:hover { text-decoration: underline; }
+        @media (max-width: 520px) {
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+<link rel="stylesheet" href="/css/blue-theme-override.css">
+</head>
+<body>
+    <div class="auth-page-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-badge"><i class="fas fa-user-plus"></i> Local Design Mode</div>
+            <h1>Create Account</h1>
+            <p>TCC E-Voting System Registration</p>
+        </div>
+        <div class="auth-body">
+            <form id="localRegisterForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" class="form-control" placeholder="Juan">
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" class="form-control" placeholder="Dela Cruz">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="studentId">Student ID</label>
+                        <input type="text" id="studentId" class="form-control" placeholder="2025-0001">
+                    </div>
+                    <div class="form-group">
+                        <label for="userRole">User Type</label>
+                        <select id="userRole" class="form-control">
+                            <option value="student">Student</option>
+                            <option value="cose">COSE</option>
+                            <option value="admin">Admin</option>
+                            <option value="quill">Quill</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="yearLevel">Year Level</label>
+                        <select id="yearLevel" class="form-control">
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year">2nd Year</option>
+                            <option value="3rd Year" selected>3rd Year</option>
+                            <option value="4th Year">4th Year</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="section">Section</label>
+                        <input type="text" id="section" class="form-control" placeholder="BSIT-3A">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="student@tcc.edu.ph">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="password">Password (Optional)</label>
+                        <input type="password" id="password" class="form-control" placeholder="Not required">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" class="form-control" placeholder="Not required">
+                    </div>
+                </div>
+
+                <div class="design-note">
+                    <i class="fas fa-info-circle"></i> Local-only mode: saves your profile in this browser and opens the dashboard immediately without a password.
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-user-check"></i> Register &amp; Enter
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span>Already have an account? <a href="/auth/login/">Login here</a></span>
+                <a href="/"><i class="fas fa-arrow-left"></i> Back to Home</a>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Institutional Footer -->
+  <footer class="main-footer institutional-footer">
+    <div class="footer-content">
+      <div class="footer-col">
+        <h4>Tagoloan Community College</h4>
+        <p>College of Information Technology<br>Baluarte, Tagoloan, Misamis Oriental, 9001<br>Republic of the Philippines</p>
+      </div>
+      <div class="footer-col">
+        <h4>Student Electoral Commission</h4>
+        <p>TCC COMELEC Oversight Board<br>Email: <code>comelec@tcc.edu.ph</code><br>Helpdesk: <code>support@tcc.edu.ph</code></p>
+      </div>
+      <div class="footer-col">
+        <h4>System Governance</h4>
+        <p>
+          <a href="/page/dashboard/">TCC Supreme Student Council</a><br>
+          <a href="/pages/voting/">Cast Vote</a><br>
+          <a href="/pages/analytics/">Live Results &amp; Analytics</a><br>
+          <a href="/pages/notifications/">Election Advisories</a><br>
+          <a href="/pages/profile/">Voter Profile</a><br>
+          <a href="/auth/login/">Portal Login</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Tagoloan Community College. All rights reserved.
+    </div>
+  </footer>
+
+    <script>
+        const ROLE_MAP = {
+            student: { role: 'voter', route: '/page/dashboard/' },
+            cose:    { role: 'sub-admin', route: '/pages/dashboard/' },
+            admin:   { role: 'admin', route: '/pages/dashboard/' },
+            quill:   { role: 'quill', route: '/pages/dashboard/' }
+        };
+
+        document.getElementById('localRegisterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const firstName = document.getElementById('firstName').value.trim() || 'Juan';
+            const lastName = document.getElementById('lastName').value.trim() || 'Dela Cruz';
+            const studentId = document.getElementById('studentId').value.trim() || '2025-0001';
+            const userType = document.getElementById('userRole').value;
+            const yearLevel = document.getElementById('yearLevel').value;
+            const section = document.getElementById('section').value.trim() || 'BSIT-3A';
+            const email = document.getElementById('email').value.trim() || `${userType}@tcc.edu.ph`;
+
+            const mapped = ROLE_MAP[userType] || ROLE_MAP.student;
+            const user = {
+                full_name: `${firstName} ${lastName}`.trim(),
+                firstName,
+                lastName,
+                email,
+                student_id: studentId,
+                studentId,
+                grade_level: yearLevel,
+                gradeLevel: yearLevel,
+                section,
+                role: mapped.role,
+                userType,
+                created_at: new Date().toISOString()
+            };
+
+            localStorage.setItem('token', 'design-mode-token');
+            localStorage.setItem('user', JSON.stringify(user));
+            localStorage.setItem('activeRole', userType);
+            window.location.href = mapped.route;
+        });
+    </script>
+    <script src="/js/assistive-touch.js"></script>
+</body>
+</html>

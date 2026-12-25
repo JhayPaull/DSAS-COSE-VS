@@ -1,0 +1,10 @@
+{
+  "name": "tcc-e-voting-frontend",
+  "version": "1.0.0",
+  "description": "TCC E-Voting System - Frontend Design Phase",
+  "scripts": {
+    "dev": "node frontend/server.js",
+    "start": "node frontend/server.js",
+    "serve": "node frontend/server.js"
+  }
+}

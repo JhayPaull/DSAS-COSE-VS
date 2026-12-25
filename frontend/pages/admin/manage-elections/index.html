@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Elections - E-Voting System</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- AdminLTE CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+    
+    <!-- Custom Gold and Maroon Theme CSS -->
+    <link rel="stylesheet" href="../../../css/gold-maroon-theme.css">
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        .content-wrapper {
+            background-color: #f4f6f9;
+        }
+        
+        .brand-text {
+            color: #FFD700 !important;
+            font-weight: bold;
+        }
+        
+        .card-header {
+            background-color: #800000;
+            color: white;
+        }
+        
+        .breadcrumb-item a {
+            color: #800000 !important;
+        }
+        
+        .breadcrumb-item.active {
+            color: #FFD700 !important;
+        }
+        
+        .user-panel .info a {
+            color: white !important;
+        }
+        
+        .election-card {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background-color: #fff;
+        }
+        
+        .election-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+        
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-completed {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+    </style>
+        <script src="/js/shared-logout.js"></script>
+        <script src="/js/auth.js"></script>
+<link rel="stylesheet" href="/css/blue-theme-override.css">
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+        <!-- Navbar -->
+        <div id="navbar-container">
+            <!-- Navbar will be loaded here -->
+        </div>
+        <!-- /.navbar -->
+
+        <!-- Include the Gold and Maroon Sidebar -->
+        <aside class="main-sidebar sidebar-dark-primary elevation-4">
+            <!-- Brand Logo -->
+            <a href="/pages/dashboard/" class="brand-link">
+                <span class="brand-text font-weight-light">E-Voting System</span>
+            </a>
+
+            <!-- Load sidebar content -->
+            <div id="sidebar-container">
+                <!-- Sidebar will be loaded here -->
+            </div>
+        </aside>
+
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper">
+            <!-- Content Header (Page header) -->
+            <div class="content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2">
+                        <div class="col-sm-6">
+                            <h1 class="m-0">Manage Elections</h1>
+                        </div>
+                        <div class="col-sm-6">
+                            <ol class="breadcrumb float-sm-right">
+                                <li class="breadcrumb-item"><a href="/pages/dashboard/">Home</a></li>
+                                <li class="breadcrumb-item active">Manage Elections</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /.content-header -->
+
+            <!-- Main content -->
+            <section class="content">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Elections Management</h3>
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <button class="btn btn-gold" data-bs-toggle="modal" data-bs-target="#createElectionModal">
+                                            <i class="fas fa-plus-circle"></i> Create New Election
+                                        </button>
+                                    </div>
+                                    
+                                    <div id="electionsContainer">
+                                        <!-- Elections will be loaded here -->
+                                        <div class="election-card">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h5>Student Council</h5>
+                                                    <p class="text-muted">Election for the Student Council President position</p>
+                                                    <div class="mb-2">
+                                                        <span class="election-status status-active">Active</span>
+                                                        <span class="ml-2"><i class="fas fa-calendar"></i> Ends: Dec 20, 2025</span>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <button class="btn btn-sm btn-maroon mr-1 edit-election-btn" data-election-id="1">
+                                                        <i class="fas fa-edit"></i> Edit
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-danger delete-election-btn" data-election-id="1">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="mt-3">
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-gold" role="progressbar" style="width: 65%" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100">65%</div>
+                                                </div>
+                                                <div class="d-flex justify-content-between mt-1">
+                                                    <small>325 / 500 votes</small>
+                                                    <small>7 days remaining</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="election-card">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h5>Vice President</h5>
+                                                    <p class="text-muted">Election for Vice President</p>
+                                                    <div class="mb-2">
+                                                        <span class="election-status status-completed">Completed</span>
+                                                        <span class="ml-2"><i class="fas fa-calendar"></i> Ended: Nov 30, 2025</span>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <button class="btn btn-sm btn-secondary mr-1 view-results-btn" data-election-id="2">
+                                                        <i class="fas fa-eye"></i> View Results
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-danger delete-election-btn" data-election-id="2">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="election-card">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h5>Secretary</h5>
+                                                    <p class="text-muted">Election for Academic Committee positions</p>
+                                                    <div class="mb-2">
+                                                        <span class="election-status status-pending">Pending</span>
+                                                        <span class="ml-2"><i class="fas fa-calendar"></i> Starts: Jan 5, 2026</span>
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <button class="btn btn-sm btn-maroon mr-1 edit-election-btn" data-election-id="3">
+                                                        <i class="fas fa-edit"></i> Edit
+                                                    </button>
+                                                    <button class="btn btn-sm btn-outline-danger delete-election-btn" data-election-id="3">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- /.content -->
+        </div>
+        <!-- /.content-wrapper -->
+
+        <!-- Create Election Modal -->
+        <div class="modal fade" id="createElectionModal" tabindex="-1" role="dialog" aria-labelledby="createElectionModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="createElectionModalLabel">Create New Election</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="createElectionForm">
+                            <div class="form-group">
+                                <label for="electionName">Election Name</label>
+                                <input type="text" class="form-control" id="electionName" placeholder="Enter election name" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="electionDescription">Description</label>
+                                <textarea class="form-control" id="electionDescription" rows="3" placeholder="Enter election description"></textarea>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="startDate">Start Date</label>
+                                    <input type="date" class="form-control" id="startDate" required>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="endDate">End Date</label>
+                                    <input type="date" class="form-control" id="endDate" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Position Selection -->
+                            <div class="form-group">
+                                <label for="electionPosition">Position</label>
+                                <select class="form-control" id="electionPosition" required>
+                                    <option value="">Select a Position</option>
+                                    <option value="President">President</option>
+                                    <option value="Vice President">Vice President</option>
+                                    <option value="Secretary">Secretary</option>
+                                    <option value="Assistant Secretary">Assistant Secretary</option>
+                                    <option value="Treasurer">Treasurer</option>
+                                    <option value="Assistant Treasurer">Assistant Treasurer</option>
+                                    <option value="Auditor">Auditor</option>
+                                    <option value="Public Relations Officer (PRO)">Public Relations Officer (PRO)</option>
+                                    <option value="Peace Officer / Sergeant-at-Arms">Peace Officer / Sergeant-at-Arms</option>
+                                    <option value="Business Manager">Business Manager</option>
+                                    <option value="Committee Chairpersons">Committee Chairpersons</option>
+                                    <option value="Committee Members">Committee Members</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Candidate Addition Section -->
+                            <div id="candidateSection" style="display: none;">
+                                <hr>
+                                <h5>Add Candidate</h5>
+                                <div class="form-group">
+                                    <label for="candidateName">Candidate Name</label>
+                                    <input type="text" class="form-control" id="candidateName" placeholder="Enter candidate name">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="candidateParty">Party/Platform (Optional)</label>
+                                    <input type="text" class="form-control" id="candidateParty" placeholder="Enter party or platform">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="candidateBio">Biography (Optional)</label>
+                                    <textarea class="form-control" id="candidateBio" rows="2" placeholder="Enter candidate biography"></textarea>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-gold" id="saveElectionBtn">Create Election</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Election Modal -->
+        <div class="modal fade" id="editElectionModal" tabindex="-1" role="dialog" aria-labelledby="editElectionModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="editElectionModalLabel">Edit Election</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="editElectionForm">
+                            <input type="hidden" id="editElectionId">
+                            <div class="form-group">
+                                <label for="editElectionName">Election Name</label>
+                                <input type="text" class="form-control" id="editElectionName" placeholder="Enter election name" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="editElectionDescription">Description</label>
+                                <textarea class="form-control" id="editElectionDescription" rows="3" placeholder="Enter election description"></textarea>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="editStartDate">Start Date</label>
+                                    <input type="date" class="form-control" id="editStartDate" required>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="editEndDate">End Date</label>
+                                    <input type="date" class="form-control" id="editEndDate" required>
+                                </div>
+                            </div>
+                            
+                            <!-- Position Selection -->
+                            <div class="form-group">
+                                <label for="editElectionPosition">Position</label>
+                                <select class="form-control" id="editElectionPosition" required>
+                                    <option value="">Select a Position</option>
+                                    <option value="President">President</option>
+                                    <option value="Vice President">Vice President</option>
+                                    <option value="Secretary">Secretary</option>
+                                    <option value="Assistant Secretary">Assistant Secretary</option>
+                                    <option value="Treasurer">Treasurer</option>
+                                    <option value="Assistant Treasurer">Assistant Treasurer</option>
+                                    <option value="Auditor">Auditor</option>
+                                    <option value="Public Relations Officer (PRO)">Public Relations Officer (PRO)</option>
+                                    <option value="Peace Officer / Sergeant-at-Arms">Peace Officer / Sergeant-at-Arms</option>
+                                    <option value="Business Manager">Business Manager</option>
+                                    <option value="Committee Chairpersons">Committee Chairpersons</option>
+                                    <option value="Committee Members">Committee Members</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Status Selection -->
+                            <div class="form-group">
+                                <label for="editElectionStatus">Status</label>
+                                <select class="form-control" id="editElectionStatus" required>
+                                    <option value="draft">Draft</option>
+                                    <option value="active">Active</option>
+                                    <option value="completed">Completed</option>
+                                    <option value="cancelled">Cancelled</option>
+                                </select>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-gold" id="saveEditElectionBtn">Save Changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View Results Modal -->
+        <div class="modal fade" id="viewResultsModal" tabindex="-1" role="dialog" aria-labelledby="viewResultsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="viewResultsModalLabel">Election Results</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <h4 id="resultsElectionName">Election Name</h4>
+                                <p id="resultsElectionPeriod">Period: </p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <h4 id="totalVotes">Total Votes: 0</h4>
+                            </div>
+                        </div>
+                        
+                        <div id="resultsContainer">
+                            <!-- Results will be loaded here -->
+                            <div class="text-center py-5">
+                                <div class="spinner-border text-gold" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Loading results...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="deleteConfirmationModalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteConfirmationModalLabel">Confirm Deletion</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Are you sure you want to delete this election? This action cannot be undone.</p>
+                        <input type="hidden" id="deleteElectionId">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add JavaScript for showing/hiding candidate section -->
+        <script>
+            document.getElementById('electionPosition').addEventListener('change', function() {
+                const candidateSection = document.getElementById('candidateSection');
+                if (this.value) {
+                    candidateSection.style.display = 'block';
+                } else {
+                    candidateSection.style.display = 'none';
+                }
+            });
+
+            // Add functionality to handle form submission
+            document.getElementById('saveElectionBtn').addEventListener('click', async function() {
+                // Get form values
+                const electionName = document.getElementById('electionName').value;
+                const electionDescription = document.getElementById('electionDescription').value;
+                const startDate = document.getElementById('startDate').value;
+                const endDate = document.getElementById('endDate').value;
+                const position = document.getElementById('electionPosition').value;
+                
+                // Validate required fields
+                if (!electionName || !startDate || !endDate || !position) {
+                    alert('Please fill in all required fields.');
+                    return;
+                }
+                
+                // Validate date logic
+                if (new Date(startDate) >= new Date(endDate)) {
+                    alert('End date must be after start date.');
+                    return;
+                }
+                
+                // Prepare election data
+                const electionData = {
+                    title: electionName,
+                    description: electionDescription,
+                    startDate: startDate,
+                    endDate: endDate,
+                    position: position,
+                    status: 'draft'
+                };
+                
+                // Add candidate data if provided
+                const candidateName = document.getElementById('candidateName').value;
+                if (candidateName) {
+                    electionData.candidates = [{
+                        name: candidateName,
+                        party: document.getElementById('candidateParty').value,
+                        bio: document.getElementById('candidateBio').value
+                    }];
+                }
+                
+                try {
+                    // Get token from localStorage
+                    const token = localStorage.getItem('token');
+                    
+                    // Send request to create election
+                    const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3001/api'}/admin/elections`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(electionData)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        // Success - close modal and show success message
+                        const modalElement = document.getElementById('createElectionModal');
+                        const modal = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
+                        modal.hide();
+                        
+                        // Show success message
+                        alert('Election created successfully!');
+                        
+                        // Reset form
+                        document.getElementById('createElectionForm').reset();
+                        document.getElementById('candidateSection').style.display = 'none';
+                        
+                        // Reload elections (you would implement this function)
+                        // loadElections();
+                    } else {
+                        // Error
+                        alert('Error creating election: ' + (result.message || 'Unknown error'));
+                    }
+                } catch (error) {
+                    console.error('Error creating election:', error);
+                    alert('Network error while creating election. Please try again.');
+                }
+            });
+            
+            // Edit Election Button Click Handler
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.edit-election-btn')) {
+                    const electionId = e.target.closest('.edit-election-btn').getAttribute('data-election-id');
+                    openEditElectionModal(electionId);
+                }
+                
+                // View Results Button Click Handler
+                if (e.target.closest('.view-results-btn')) {
+                    const electionId = e.target.closest('.view-results-btn').getAttribute('data-election-id');
+                    openViewResultsModal(electionId);
+                }
+                
+                // Delete Election Button Click Handler
+                if (e.target.closest('.delete-election-btn')) {
+                    const electionId = e.target.closest('.delete-election-btn').getAttribute('data-election-id');
+                    openDeleteConfirmationModal(electionId);
+                }
+            });
+            
+            // Function to open edit election modal
+            async function openEditElectionModal(electionId) {
+                try {
+                    // Get token from localStorage
+                    const token = localStorage.getItem('token');
+                    
+                    // Fetch election data
+                    const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3001/api'}/admin/elections/${electionId}`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        const election = result.election;
+                        
+                        // Populate form fields
+                        document.getElementById('editElectionId').value = election.id;
+                        document.getElementById('editElectionName').value = election.title;
+                        document.getElementById('editElectionDescription').value = election.description || '';
+                        document.getElementById('editStartDate').value = election.startDate.split('T')[0];
+                        document.getElementById('editEndDate').value = election.endDate.split('T')[0];
+                        document.getElementById('editElectionPosition').value = election.position;
+                        document.getElementById('editElectionStatus').value = election.status;
+                        
+                        // Show modal
+                        const modalElement = document.getElementById('editElectionModal');
+                        const modal = new bootstrap.Modal(modalElement);
+                        modal.show();
+                    } else {
+                        alert('Error loading election data: ' + (result.message || 'Unknown error'));
+                    }
+                } catch (error) {
+                    console.error('Error loading election data:', error);
+                    alert('Network error while loading election data. Please try again.');
+                }
+            }
+            
+            // Save Edit Election Button Click Handler
+            document.getElementById('saveEditElectionBtn').addEventListener('click', async function() {
+                // Get form values
+                const electionId = document.getElementById('editElectionId').value;
+                const electionName = document.getElementById('editElectionName').value;
+                const electionDescription = document.getElementById('editElectionDescription').value;
+                const startDate = document.getElementById('editStartDate').value;
+                const endDate = document.getElementById('editEndDate').value;
+                const position = document.getElementById('editElectionPosition').value;
+                const status = document.getElementById('editElectionStatus').value;
+                
+                // Validate required fields
+                if (!electionName || !startDate || !endDate || !position || !status) {
+                    alert('Please fill in all required fields.');
+                    return;
+                }
+                
+                // Validate date logic
+                if (new Date(startDate) >= new Date(endDate)) {
+                    alert('End date must be after start date.');
+                    return;
+                }
+                
+                // Prepare election data
+                const electionData = {
+                    title: electionName,
+                    description: electionDescription,
+                    startDate: startDate,
+                    endDate: endDate,
+                    position: position,
+                    status: status
+                };
+                
+                try {
+                    // Get token from localStorage
+                    const token = localStorage.getItem('token');
+                    
+                    // Send request to update election
+                    const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3001/api'}/admin/elections/${electionId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(electionData)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        // Success - close modal and show success message
+                        const modalElement = document.getElementById('editElectionModal');
+                        const modal = bootstrap.Modal.getInstance(modalElement);
+                        modal.hide();
+                        
+                        // Show success message
+                        alert('Election updated successfully!');
+                        
+                        // Reload elections (you would implement this function)
+                        // loadElections();
+                    } else {
+                        // Error
+                        alert('Error updating election: ' + (result.message || 'Unknown error'));
+                    }
+                } catch (error) {
+                    console.error('Error updating election:', error);
+                    alert('Network error while updating election. Please try again.');
+                }
+            });
+            
+            // Function to open view results modal
+            async function openViewResultsModal(electionId) {
+                try {
+                    // Get token from localStorage
+                    const token = localStorage.getItem('token');
+                    
+                    // Fetch election results
+                    const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3001/api'}/admin/elections/${electionId}/results`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        // Populate results modal
+                        const election = result.election;
+                        const results = result.results;
+                        const totalVotes = result.totalVotes;
+                        
+                        document.getElementById('resultsElectionName').textContent = election.title;
+                        document.getElementById('resultsElectionPeriod').textContent = `Period: ${new Date(election.startDate).toLocaleDateString()} - ${new Date(election.endDate).toLocaleDateString()}`;
+                        document.getElementById('totalVotes').textContent = `Total Votes: ${totalVotes}`;
+                        
+                        // Render results
+                        const resultsContainer = document.getElementById('resultsContainer');
+                        if (results.length === 0) {
+                            resultsContainer.innerHTML = '<p class="text-center">No results available for this election.</p>';
+                        } else {
+                            let resultsHtml = '<div class="row">';
+                            results.forEach(result => {
+                                const candidate = result.candidate;
+                                const percentage = totalVotes > 0 ? ((result.voteCount / totalVotes) * 100).toFixed(1) : 0;
+                                resultsHtml += `
+                                    <div class="col-md-6 col-lg-4 mb-4">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h5 class="card-title">${candidate.name}</h5>
+                                                <p class="card-text">${candidate.position}</p>
+                                                ${candidate.party ? `<p class="card-text"><small class="text-muted">Party: ${candidate.party}</small></p>` : ''}
+                                                <div class="progress mb-2">
+                                                    <div class="progress-bar bg-gold" role="progressbar" style="width: ${percentage}%" aria-valuenow="${result.voteCount}" aria-valuemin="0" aria-valuemax="${totalVotes}">${percentage}%</div>
+                                                </div>
+                                                <p class="text-center"><strong>${result.voteCount} votes</strong></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                            resultsHtml += '</div>';
+                            resultsContainer.innerHTML = resultsHtml;
+                        }
+                        
+                        // Show modal
+                        const modalElement = document.getElementById('viewResultsModal');
+                        const modal = new bootstrap.Modal(modalElement);
+                        modal.show();
+                    } else {
+                        alert('Error loading election results: ' + (result.message || 'Unknown error'));
+                    }
+                } catch (error) {
+                    console.error('Error loading election results:', error);
+                    alert('Network error while loading election results. Please try again.');
+                }
+            }
+            
+            // Function to open delete confirmation modal
+            function openDeleteConfirmationModal(electionId) {
+                document.getElementById('deleteElectionId').value = electionId;
+                const modalElement = document.getElementById('deleteConfirmationModal');
+                const modal = new bootstrap.Modal(modalElement);
+                modal.show();
+            }
+            
+            // Confirm Delete Button Click Handler
+            document.getElementById('confirmDeleteBtn').addEventListener('click', async function() {
+                const electionId = document.getElementById('deleteElectionId').value;
+                
+                try {
+                    // Get token from localStorage
+                    const token = localStorage.getItem('token');
+                    
+                    // Send request to delete election
+                    const response = await fetch(`${window.API_BASE_URL || 'http://localhost:3001/api'}/admin/elections/${electionId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (response.ok) {
+                        // Success - close modal and show success message
+                        const modalElement = document.getElementById('deleteConfirmationModal');
+                        const modal = bootstrap.Modal.getInstance(modalElement);
+                        modal.hide();
+                        
+                        // Show success message
+                        alert('Election deleted successfully!');
+                        
+                        // Reload elections (you would implement this function)
+                        // loadElections();
+                    } else {
+                        // Error
+                        alert('Error deleting election: ' + (result.message || 'Unknown error'));
+                    }
+                } catch (error) {
+                    console.error('Error deleting election:', error);
+                    alert('Network error while deleting election. Please try again.');
+                }
+            });
+            
+            // Initialize tooltips and other Bootstrap components when DOM is loaded
+            document.addEventListener('DOMContentLoaded', function() {
+                // Initialize any Bootstrap components that might need it
+                var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+            });
+        </script>
+
+        <!-- Institutional Footer -->
+  <footer class="main-footer institutional-footer">
+    <div class="footer-content">
+      <div class="footer-col">
+        <h4>Tagoloan Community College</h4>
+        <p>College of Information Technology<br>Baluarte, Tagoloan, Misamis Oriental, 9001<br>Republic of the Philippines</p>
+      </div>
+      <div class="footer-col">
+        <h4>Student Electoral Commission</h4>
+        <p>TCC COMELEC Oversight Board<br>Email: <code>comelec@tcc.edu.ph</code><br>Helpdesk: <code>support@tcc.edu.ph</code></p>
+      </div>
+      <div class="footer-col">
+        <h4>System Governance</h4>
+        <p>
+          <a href="/page/dashboard/">TCC Supreme Student Council</a><br>
+          <a href="/pages/voting/">Cast Vote</a><br>
+          <a href="/pages/analytics/">Live Results &amp; Analytics</a><br>
+          <a href="/pages/notifications/">Election Advisories</a><br>
+          <a href="/pages/profile/">Voter Profile</a><br>
+          <a href="/auth/login/">Portal Login</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Tagoloan Community College. All rights reserved.
+    </div>
+  </footer>
+    </div>
+    <!-- ./wrapper -->
+
+    <!-- REQUIRED SCRIPTS -->
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Bootstrap 5 Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- AdminLTE App -->
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+    
+    <!-- SweetAlert2 for beautiful alerts -->
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.all.min.js"></script>
+    
+    <script src="../../../js/sidebar.js"></script>
+    <script src="../../../js/load-sidebar.js"></script>
+    <script>
+        // Function to load navbar
+        function loadNavbar() {
+            fetch('/components/admin-navbar.html')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('navbar-container').innerHTML = data;
+                })
+                .catch(error => {
+                    console.error('Error loading navbar:', error);
+                });
+        }
+
+        // Function to load sidebar
+        function loadSidebar() {
+            fetch('/components/admin-sidebar.html')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('sidebar-container').innerHTML = data;
+                    setActiveLink(); // Set active link after loading sidebar
+                    // Initialize logout functionality after sidebar is loaded
+                    if (typeof window.initializeLogout === 'function') {
+                        window.initializeLogout();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading sidebar:', error);
+                });
+        }
+
+        // Load navbar and sidebar when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadNavbar();
+            loadSidebar();
+        });
+    </script>
+<script src="/js/assistive-touch.js"></script>
+</body>
+</html>

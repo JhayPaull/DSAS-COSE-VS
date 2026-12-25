@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - TCC E-Voting System</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<script src="/js/shared-logout.js"></script>
+<link rel="stylesheet" href="/css/blue-theme-override.css">
+</head>
+<body>
+    <div style="width: 100%;">
+        <!-- Header will be loaded here by load-header.js -->
+        <script src="/js/load-header.js"></script>
+        
+        <div class="dashboard-container">
+            <aside class="sidebar">
+                <nav class="sidebar-nav" id="sidebarNav">
+        <a href="/pages/dashboard/" class="nav-item">
+            <i class="fas fa-home"></i>
+            <span>Dashboard</span>
+        </a>
+    
+        <a href="/pages/dashboard/" class="nav-item active" id="adminLink">
+            <i class="fas fa-user-shield"></i>
+            <span>Admin Panel</span>
+        </a>
+    
+        <a href="/pages/voting/" class="nav-item">
+            <i class="fas fa-vote-yea"></i>
+            <span>Voting</span>
+        </a>
+    
+        <a href="/pages/analytics/" class="nav-item">
+            <i class="fas fa-chart-bar"></i>
+            <span>Analytics</span>
+        </a>
+    
+        <a href="/pages/notifications/" class="nav-item">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+        </a>
+    
+        <a href="/pages/profile/" class="nav-item">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+            </aside>
+            
+            <main class="dashboard-content">
+                <div class="page-header">
+                    <h2>Analytics & Reports</h2>
+                    <p>Detailed election statistics and data visualization</p>
+                </div>
+                
+                <div class="analytics-grid">
+                    <div class="section-card">
+                        <h3>Voter Turnout</h3>
+                        <canvas id="turnoutChart"></canvas>
+                    </div>
+                    
+                    <div class="section-card">
+                        <h3>Candidate Performance</h3>
+                        <canvas id="candidateChart"></canvas>
+                    </div>
+                    
+                    <div class="section-card full-width">
+                        <h3>Vote Distribution Over Time</h3>
+                        <canvas id="timeChart"></canvas>
+                    </div>
+                    
+                    <div class="section-card">
+                        <h3>Export Data</h3>
+                        <div class="export-options">
+                            <button id="exportPdf" class="btn btn-primary">
+                                <i class="fas fa-file-pdf"></i> Export as PDF
+                            </button>
+                            <button id="exportCsv" class="btn btn-secondary">
+                                <i class="fas fa-file-csv"></i> Export as CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <div id="notificationPanel" class="notification-panel">
+        <div class="notification-header">
+            <h3>Notifications</h3>
+            <button class="close-btn" id="closeNotifications">&times;</button>
+        </div>
+        <div id="notificationList" class="notification-list">
+            <p class="empty-state">No notifications</p>
+        </div>
+    </div>
+    
+    <!-- Institutional Footer -->
+  <footer class="main-footer institutional-footer">
+    <div class="footer-content">
+      <div class="footer-col">
+        <h4>Tagoloan Community College</h4>
+        <p>College of Information Technology<br>Baluarte, Tagoloan, Misamis Oriental, 9001<br>Republic of the Philippines</p>
+      </div>
+      <div class="footer-col">
+        <h4>Student Electoral Commission</h4>
+        <p>TCC COMELEC Oversight Board<br>Email: <code>comelec@tcc.edu.ph</code><br>Helpdesk: <code>support@tcc.edu.ph</code></p>
+      </div>
+      <div class="footer-col">
+        <h4>System Governance</h4>
+        <p>
+          <a href="/page/dashboard/">TCC Supreme Student Council</a><br>
+          <a href="/pages/voting/">Cast Vote</a><br>
+          <a href="/pages/analytics/">Live Results &amp; Analytics</a><br>
+          <a href="/pages/notifications/">Election Advisories</a><br>
+          <a href="/pages/profile/">Voter Profile</a><br>
+          <a href="/auth/login/">Portal Login</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Tagoloan Community College. All rights reserved.
+    </div>
+  </footer>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/api-config.js"></script>
+    <script src="/js/analytics.js"></script>
+    <script src="/js/admin-menu.js"></script>
+    <script src="/js/notifications.js"></script>
+    <script src="/js/header-nav.js"></script>
+<script src="/js/assistive-touch.js"></script>
+</body>
+</html>

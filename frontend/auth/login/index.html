@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - TCC E-Voting System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff !important;
+            color: #0f172a;
+        }
+        .auth-page-wrap {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 28px 20px;
+            background: #ffffff !important;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(5, 54, 107, 0.35);
+            border: 1px solid #C6DBEF;
+        }
+        .auth-header {
+            background: linear-gradient(135deg, #08519C, #3182BD);
+            color: #fff;
+            padding: 28px 28px 22px;
+            text-align: center;
+            border-bottom: 3px solid #9ECAE1;
+        }
+        .auth-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(158, 202, 225, 0.22);
+            color: #EFF3FF;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+        .auth-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 4px;
+        }
+        .auth-header p {
+            font-size: 0.9rem;
+            opacity: 0.88;
+        }
+        .auth-body {
+            padding: 26px 28px 28px;
+        }
+        .role-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .role-pills {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .role-pill {
+            border: 1.5px solid #e2e2e2;
+            background: #fafafa;
+            color: #444;
+            border-radius: 10px;
+            padding: 8px 4px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .role-pill:hover {
+            border-color: #3182BD;
+            color: #08519C;
+        }
+        .role-pill.active {
+            background: #08519C;
+            border-color: #08519C;
+            color: #EFF3FF;
+            box-shadow: 0 4px 12px rgba(8, 81, 156, 0.25);
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+        }
+        .input-wrap {
+            position: relative;
+        }
+        .input-wrap i {
+            position: absolute;
+            left: 13px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+        .form-control {
+            width: 100%;
+            padding: 11px 14px 11px 38px;
+            border: 1.5px solid #ddd;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #3182BD;
+            box-shadow: 0 0 0 3px rgba(49, 130, 189, 0.16);
+        }
+        .design-note {
+            font-size: 0.8rem;
+            color: #08519C;
+            background: #EFF3FF;
+            border: 1px solid #C6DBEF;
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 18px;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #08519C, #3182BD);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, box-shadow 0.16s ease;
+        }
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(8, 81, 156, 0.3);
+        }
+        .auth-footer {
+            margin-top: 18px;
+            text-align: center;
+            font-size: 0.88rem;
+            color: #555;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .auth-footer a {
+            color: #08519C;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+<link rel="stylesheet" href="/css/blue-theme-override.css">
+</head>
+<body>
+    <div class="auth-page-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-badge"><i class="fas fa-vote-yea"></i> Local Design Mode</div>
+            <h1>TCC E-Voting System</h1>
+            <p>Sign in to preview your dashboard</p>
+        </div>
+        <div class="auth-body">
+            <span class="role-label">Choose User View</span>
+            <div class="role-pills" id="rolePills">
+                <button type="button" class="role-pill active" data-role="student">Student</button>
+                <button type="button" class="role-pill" data-role="cose">COSE</button>
+                <button type="button" class="role-pill" data-role="admin">Admin</button>
+                <button type="button" class="role-pill" data-role="quill">Quill</button>
+            </div>
+
+            <form id="localLoginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email or Student ID</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="loginEmail" class="form-control" placeholder="student@tcc.edu.ph (optional)">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="input-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="No password required">
+                    </div>
+                </div>
+                <div class="design-note">
+                    <i class="fas fa-info-circle"></i> Local-only mode: no password needed. Click Login to enter immediately.
+                </div>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span>Don't have an account? <a href="/auth/register/">Register here</a></span>
+                <a href="/"><i class="fas fa-arrow-left"></i> Back to Home</a>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- Institutional Footer -->
+  <footer class="main-footer institutional-footer">
+    <div class="footer-content">
+      <div class="footer-col">
+        <h4>Tagoloan Community College</h4>
+        <p>College of Information Technology<br>Baluarte, Tagoloan, Misamis Oriental, 9001<br>Republic of the Philippines</p>
+      </div>
+      <div class="footer-col">
+        <h4>Student Electoral Commission</h4>
+        <p>TCC COMELEC Oversight Board<br>Email: <code>comelec@tcc.edu.ph</code><br>Helpdesk: <code>support@tcc.edu.ph</code></p>
+      </div>
+      <div class="footer-col">
+        <h4>System Governance</h4>
+        <p>
+          <a href="/page/dashboard/">TCC Supreme Student Council</a><br>
+          <a href="/pages/voting/">Cast Vote</a><br>
+          <a href="/pages/analytics/">Live Results &amp; Analytics</a><br>
+          <a href="/pages/notifications/">Election Advisories</a><br>
+          <a href="/pages/profile/">Voter Profile</a><br>
+          <a href="/auth/login/">Portal Login</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Tagoloan Community College. All rights reserved.
+    </div>
+  </footer>
+
+    <script>
+        const ROLE_PRESETS = {
+            student: { route: '/page/dashboard/', role: 'voter', full_name: 'Juan Dela Cruz', email: 'student@tcc.edu.ph', student_id: '2025-0001', grade_level: '3rd Year', section: 'BSIT-3A' },
+            cose:    { route: '/pages/dashboard/', role: 'sub-admin', full_name: 'COSE Officer', email: 'cose@tcc.edu.ph', student_id: 'COSE-001', grade_level: 'Commission', section: 'COSE' },
+            admin:   { route: '/pages/dashboard/', role: 'admin', full_name: 'Admin User', email: 'admin@tcc.edu.ph', student_id: 'ADMIN-001', grade_level: 'Staff', section: 'Administration' },
+            quill:   { route: '/pages/dashboard/', role: 'quill', full_name: 'Quill Editor', email: 'quill@tcc.edu.ph', student_id: 'QUILL-001', grade_level: 'Editorial', section: 'The Quill' }
+        };
+
+        let selectedRole = localStorage.getItem('activeRole') || 'student';
+        if (!ROLE_PRESETS[selectedRole]) selectedRole = 'student';
+
+        const pills = document.querySelectorAll('.role-pill');
+        function updatePills() {
+            pills.forEach(p => p.classList.toggle('active', p.dataset.role === selectedRole));
+        }
+        updatePills();
+
+        pills.forEach(p => {
+            p.addEventListener('click', () => {
+                selectedRole = p.dataset.role;
+                updatePills();
+            });
+        });
+
+        document.getElementById('localLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const preset = ROLE_PRESETS[selectedRole];
+            const emailInput = document.getElementById('loginEmail').value.trim();
+            const user = {
+                ...preset,
+                email: emailInput || preset.email,
+                userType: selectedRole,
+                created_at: new Date().toISOString()
+            };
+            localStorage.setItem('token', 'design-mode-token');
+            localStorage.setItem('user', JSON.stringify(user));
+            localStorage.setItem('activeRole', selectedRole);
+            window.location.href = preset.route;
+        });
+    </script>
+    <script src="/js/assistive-touch.js"></script>
+</body>
+</html>

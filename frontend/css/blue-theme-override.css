@@ -1,0 +1,531 @@
+/* ==========================================================================
+   Global TCC-VMS Formal Blue Theme Override
+   Palette: #EFF3FF, #C6DBEF, #9ECAE1, #6BAED6, #3182BD, #08519C
+   ========================================================================== */
+
+:root {
+  --primary-maroon: #3182BD !important;
+  --maroon: #08519C !important;
+  --maroon-dark: #08519C !important;
+  --maroon-light: #6BAED6 !important;
+  --primary-gold: #9ECAE1 !important;
+  --gold: #6BAED6 !important;
+  --gold-dark: #3182BD !important;
+  --gold-light: #EFF3FF !important;
+  --gold-hover: #6BAED6 !important;
+  --gold-border: #C6DBEF !important;
+  --bg-page: #EFF3FF !important;
+  --border-light: #C6DBEF !important;
+  --border-focus: #3182BD !important;
+}
+
+body,
+.content-wrapper,
+.landing-page {
+  background-color: #EFF3FF !important;
+  color: #0f172a;
+}
+
+body:has(.auth-page-wrap),
+.auth-page-wrap {
+  background-color: #ffffff !important;
+  background: #ffffff !important;
+}
+
+/* Headers, Navbars & Sidebars */
+.main-header,
+.main-header.navbar,
+.admin-header,
+header.main-header {
+  background: linear-gradient(135deg, #08519C 0%, #3182BD 100%) !important;
+  border-bottom: 3px solid #9ECAE1 !important;
+  color: #ffffff !important;
+}
+
+.main-sidebar,
+.sidebar,
+aside.main-sidebar {
+  background: linear-gradient(180deg, #08519C 0%, #0b3d73 100%) !important;
+  color: #ffffff !important;
+}
+
+.brand-link {
+  background-color: #063f7a !important;
+  border-bottom: 1px solid rgba(158, 202, 225, 0.3) !important;
+}
+
+.brand-text,
+.school-title {
+  color: #EFF3FF !important;
+}
+
+.nav-sidebar .nav-link {
+  color: #e2e8f0 !important;
+}
+
+.nav-sidebar .nav-header {
+  color: #9ECAE1 !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.nav-sidebar .nav-link:hover,
+.nav-sidebar .nav-link.active,
+.sidebar .nav-item:hover,
+.sidebar .nav-item.active {
+  background-color: rgba(158, 202, 225, 0.22) !important;
+  color: #ffffff !important;
+  border-left: 3px solid #9ECAE1;
+}
+
+/* Cards, Badges & Utility Colors */
+.bg-maroon,
+.card-header.bg-maroon,
+.card-header {
+  background: linear-gradient(135deg, #08519C, #3182BD) !important;
+  color: #ffffff !important;
+  border-bottom-color: #C6DBEF !important;
+}
+
+.bg-gold {
+  background-color: #6BAED6 !important;
+  color: #08519C !important;
+}
+
+.text-maroon {
+  color: #08519C !important;
+}
+
+.text-gold {
+  color: #3182BD !important;
+}
+
+.breadcrumb-item a {
+  color: #08519C !important;
+}
+
+.breadcrumb-item.active {
+  color: #3182BD !important;
+}
+
+/* Buttons */
+.btn-primary,
+.btn-maroon {
+  background: linear-gradient(135deg, #08519C, #3182BD) !important;
+  border-color: #08519C !important;
+  color: #ffffff !important;
+}
+
+.btn-primary:hover,
+.btn-maroon:hover {
+  background: linear-gradient(135deg, #063f7a, #08519C) !important;
+  border-color: #063f7a !important;
+  color: #EFF3FF !important;
+}
+
+.btn-secondary,
+.btn-gold {
+  background-color: #9ECAE1 !important;
+  border-color: #6BAED6 !important;
+  color: #08519C !important;
+  font-weight: 600;
+}
+
+.btn-secondary:hover,
+.btn-gold:hover {
+  background-color: #6BAED6 !important;
+  border-color: #3182BD !important;
+  color: #ffffff !important;
+}
+
+/* Info boxes & Cards */
+.card,
+.info-box {
+  border: 1px solid #C6DBEF !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 12px rgba(8, 81, 156, 0.06) !important;
+}
+
+/* Landing Hero Overrides */
+.hero-content h2 {
+  color: #08519C !important;
+}
+
+.hero-content p {
+  color: #334155 !important;
+}
+
+/* ==========================================================================
+   Institutional Footer (shared across all pages)
+   ========================================================================== */
+footer.main-footer.institutional-footer {
+  position: relative !important;
+  overflow: hidden !important;
+  background: linear-gradient(180deg, #08519C 0%, #05366b 100%) !important;
+  color: #e2e8f0 !important;
+  padding: 44px 28px 22px !important;
+  border-top: 3px solid #9ECAE1 !important;
+  z-index: 1;
+  text-align: left !important;
+}
+
+footer.main-footer.institutional-footer::before {
+  content: '';
+  position: absolute;
+  inset: -15px;
+  background-image: url('/images/footer-bg.jpg');
+  background-size: cover;
+  background-position: center 30%;
+  background-repeat: no-repeat;
+  filter: blur(4px);
+  -webkit-filter: blur(4px);
+  opacity: 0.35;
+  transform: scale(1.05);
+  z-index: -2;
+  pointer-events: none;
+}
+
+footer.main-footer.institutional-footer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 81, 156, 0.65) 0%, rgba(5, 54, 107, 0.85) 100%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+footer.main-footer.institutional-footer .footer-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 32px;
+}
+
+footer.main-footer.institutional-footer .footer-col h4 {
+  text-transform: uppercase;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #C6DBEF !important;
+  position: relative;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+}
+
+footer.main-footer.institutional-footer .footer-col h4::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 32px;
+  height: 2px;
+  background: #9ECAE1;
+  border-radius: 2px;
+}
+
+footer.main-footer.institutional-footer .footer-col p,
+footer.main-footer.institutional-footer .footer-col a {
+  color: #e2e8f0 !important;
+  font-size: 0.9rem;
+  text-decoration: none;
+  line-height: 1.7;
+  margin: 0;
+}
+
+footer.main-footer.institutional-footer .footer-col a:hover {
+  color: #9ECAE1 !important;
+  text-decoration: underline;
+}
+
+footer.main-footer.institutional-footer .footer-col code {
+  background: rgba(239, 243, 255, 0.16);
+  color: #EFF3FF !important;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+footer.main-footer.institutional-footer .footer-bottom {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid rgba(198, 219, 239, 0.3);
+  padding-top: 16px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #cbd5e1 !important;
+}
+
+/* ==========================================================================
+   Unified TCC-VMS Hero Autoplay Slider (shared across all dashboards)
+   ========================================================================== */
+.unified-hero-carousel {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 0 0 10px 10px;
+  background: #08519C;
+}
+
+.unified-hero-carousel .hero-carousel-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.unified-hero-carousel .hero-carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  min-height: 380px;
+  max-height: 460px;
+  overflow: hidden;
+}
+
+.unified-hero-carousel .hero-carousel-slide img {
+  width: 100%;
+  height: 100%;
+  min-height: 380px;
+  max-height: 460px;
+  object-fit: cover;
+  display: block;
+}
+
+.unified-hero-carousel .hero-carousel-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(8, 81, 156, 0.86) 0%,
+    rgba(8, 81, 156, 0.36) 48%,
+    rgba(8, 81, 156, 0.12) 100%
+  );
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 24px 66px;
+}
+
+.unified-hero-carousel .hero-carousel-content {
+  max-width: 780px;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.unified-hero-carousel .hero-carousel-subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9ECAE1;
+  margin-bottom: 8px;
+}
+
+.unified-hero-carousel .live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34C759;
+  box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.25);
+  display: inline-block;
+}
+
+.unified-hero-carousel .hero-carousel-content h3 {
+  font-size: clamp(1.75rem, 3.6vw, 2.9rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #ffffff !important;
+  margin-bottom: 10px;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35);
+}
+
+.unified-hero-carousel .hero-carousel-content p {
+  font-size: 0.98rem;
+  color: #EFF3FF !important;
+  margin-bottom: 18px;
+  line-height: 1.45;
+  max-width: 600px;
+}
+
+.unified-hero-carousel .hero-carousel-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.unified-hero-carousel .hero-btn-primary {
+  background: #ffffff !important;
+  color: #08519C !important;
+  border: none !important;
+  border-radius: 9999px !important;
+  padding: 9px 22px !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.unified-hero-carousel .hero-btn-primary:hover {
+  background: #EFF3FF !important;
+  transform: translateY(-1px);
+}
+
+.unified-hero-carousel .hero-btn-glass {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: 9999px !important;
+  padding: 9px 22px !important;
+  font-size: 0.9rem !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  backdrop-filter: blur(6px);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.unified-hero-carousel .hero-btn-glass:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+  transform: translateY(-1px);
+}
+
+.unified-hero-carousel .hero-carousel-controls {
+  position: absolute;
+  right: 22px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 5;
+}
+
+.unified-hero-carousel .hero-carousel-pause,
+.unified-hero-carousel .hero-carousel-arrow {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(8, 81, 156, 0.62);
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.unified-hero-carousel .hero-carousel-pause:hover,
+.unified-hero-carousel .hero-carousel-arrow:hover {
+  background: rgba(8, 81, 156, 0.9);
+  transform: scale(1.06);
+}
+
+.unified-hero-carousel .hero-carousel-pause svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.unified-hero-carousel .hero-carousel-pause circle {
+  fill: none;
+  stroke-width: 2.4;
+}
+
+.unified-hero-carousel .progress-ring-bg circle {
+  stroke: rgba(255, 255, 255, 0.32);
+}
+
+.unified-hero-carousel .progress-ring-fg circle {
+  stroke: #ffffff;
+  stroke-dasharray: 125.66;
+  stroke-dashoffset: calc(125.66 * (1 - var(--progress, 0)));
+  stroke-linecap: round;
+}
+
+.unified-hero-carousel .pause-icon {
+  position: relative;
+  z-index: 1;
+  font-size: 0.72rem;
+}
+
+.unified-hero-carousel .hero-carousel-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.unified-hero-carousel .hero-carousel-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
+.unified-hero-carousel .hero-carousel-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+
+.unified-hero-carousel .hero-carousel-dot.active {
+  width: 26px;
+  background: #ffffff;
+}
+
+/* ==========================================================================
+   Global 67% Spacious Scale (all pages on desktop/tablet)
+   ========================================================================== */
+@media (min-width: 769px) {
+  html {
+    zoom: 0.67 !important;
+  }
+  body,
+  .wrapper,
+  .landing-page {
+    min-height: 149.25vh !important;
+  }
+  .content-wrapper {
+    min-height: calc(149.25vh - 57px) !important;
+  }
+  .main-sidebar,
+  aside.main-sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    height: 149.25vh !important;
+    min-height: 100% !important;
+  }
+  .main-sidebar .sidebar {
+    height: calc(149.25vh - 57px) !important;
+    overflow-y: auto !important;
+  }
+}

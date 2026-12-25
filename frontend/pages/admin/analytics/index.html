@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - E-Voting System</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- AdminLTE CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+    
+    <!-- Custom Gold and Maroon Theme CSS -->
+    <link rel="stylesheet" href="../../../css/gold-maroon-theme.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        .content-wrapper {
+            background-color: #f4f6f9;
+        }
+        
+        .brand-text {
+            color: #FFD700 !important;
+            font-weight: bold;
+        }
+        
+        .card-header {
+            background-color: #800000;
+            color: white;
+        }
+        
+        .breadcrumb-item a {
+            color: #800000 !important;
+        }
+        
+        .breadcrumb-item.active {
+            color: #FFD700 !important;
+        }
+        
+        .user-panel .info a {
+            color: white !important;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 5px;
+            background: white;
+            box-shadow: 0 0 1px rgba(0,0,0,.125), 0 1px 3px rgba(0,0,0,.2);
+            margin-bottom: 20px;
+        }
+        
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #800000;
+        }
+        
+        .stat-card .label {
+            font-size: 1rem;
+            color: #6c757d;
+        }
+    </style>
+        <script src="/js/shared-logout.js"></script>
+        <script src="/js/auth.js"></script>
+<link rel="stylesheet" href="/css/blue-theme-override.css">
+</head>
+
+<body class="hold-transition sidebar-mini layout-fixed">
+    <div class="wrapper">
+        <!-- Navbar -->
+        <div id="navbar-container">
+            <!-- Navbar will be loaded here -->
+        </div>
+        <!-- /.navbar -->
+
+        <!-- Include the Gold and Maroon Sidebar -->
+        <aside class="main-sidebar sidebar-dark-primary elevation-4">
+            <!-- Brand Logo -->
+            <a href="/pages/dashboard/" class="brand-link">
+                <span class="brand-text font-weight-light">E-Voting System</span>
+            </a>
+
+            <!-- Load sidebar content -->
+            <div id="sidebar-container">
+                <!-- Sidebar will be loaded here -->
+            </div>
+        </aside>
+
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper">
+            <!-- Content Header (Page header) -->
+            <div class="content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2">
+                        <div class="col-sm-6">
+                            <h1 class="m-0">Analytics</h1>
+                        </div>
+                        <div class="col-sm-6">
+                            <ol class="breadcrumb float-sm-right">
+                                <li class="breadcrumb-item"><a href="/pages/dashboard/">Home</a></li>
+                                <li class="breadcrumb-item active">Analytics</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- /.content-header -->
+
+            <!-- Main content -->
+            <section class="content">
+                <div class="container-fluid">
+                    <!-- Stats Row -->
+                    <div class="row">
+                        <div class="col-lg-3 col-6">
+                            <div class="stat-card">
+                                <div class="value">1,410</div>
+                                <div class="label">Total Votes</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-6">
+                            <div class="stat-card">
+                                <div class="value">2,300</div>
+                                <div class="label">Registered Voters</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-6">
+                            <div class="stat-card">
+                                <div class="value">3</div>
+                                <div class="label">Active Elections</div>
+                            </div>
+                        </div>
+                        <div class="col-lg-3 col-6">
+                            <div class="stat-card">
+                                <div class="value">72%</div>
+                                <div class="label">Turnout Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts Row -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Votes Over Time</h3>
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="votesOverTimeChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Election Distribution</h3>
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="electionDistributionChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Detailed Analytics -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Detailed Analytics</h3>
+                                    <div class="card-tools">
+                                        <button type="button" class="btn btn-tool" data-card-widget="collapse">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <table class="table table-bordered table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>Election</th>
+                                                <th>Total Votes</th>
+                                                <th>Registered Voters</th>
+                                                <th>Turnout %</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Student Council President</td>
+                                                <td>850</td>
+                                                <td>1,200</td>
+                                                <td>70.8%</td>
+                                                <td><span class="badge bg-success">Completed</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Class Representative</td>
+                                                <td>420</td>
+                                                <td>600</td>
+                                                <td>70.0%</td>
+                                                <td><span class="badge bg-success">Completed</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Academic Committee</td>
+                                                <td>140</td>
+                                                <td>500</td>
+                                                <td>28.0%</td>
+                                                <td><span class="badge bg-warning">Ongoing</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- /.content -->
+        </div>
+        <!-- /.content-wrapper -->
+
+        <!-- Institutional Footer -->
+  <footer class="main-footer institutional-footer">
+    <div class="footer-content">
+      <div class="footer-col">
+        <h4>Tagoloan Community College</h4>
+        <p>College of Information Technology<br>Baluarte, Tagoloan, Misamis Oriental, 9001<br>Republic of the Philippines</p>
+      </div>
+      <div class="footer-col">
+        <h4>Student Electoral Commission</h4>
+        <p>TCC COMELEC Oversight Board<br>Email: <code>comelec@tcc.edu.ph</code><br>Helpdesk: <code>support@tcc.edu.ph</code></p>
+      </div>
+      <div class="footer-col">
+        <h4>System Governance</h4>
+        <p>
+          <a href="/page/dashboard/">TCC Supreme Student Council</a><br>
+          <a href="/pages/voting/">Cast Vote</a><br>
+          <a href="/pages/analytics/">Live Results &amp; Analytics</a><br>
+          <a href="/pages/notifications/">Election Advisories</a><br>
+          <a href="/pages/profile/">Voter Profile</a><br>
+          <a href="/auth/login/">Portal Login</a>
+        </p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2026 Tagoloan Community College. All rights reserved.
+    </div>
+  </footer>
+    </div>
+    <!-- ./wrapper -->
+
+    <!-- REQUIRED SCRIPTS -->
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- Bootstrap 5 Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- AdminLTE App -->
+    <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+    
+    <!-- SweetAlert2 for beautiful alerts -->
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.all.min.js"></script>
+    
+    <script src="../../../js/sidebar.js"></script>
+    <script src="../../../js/load-sidebar.js"></script>
+    <script>
+        // Initialize tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Fetch and display user information
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mock user data for demonstration
+            const userData = {
+                name: "Admin User",
+                role: "Administrator"
+            };
+            
+            // Update user information in the UI
+            document.getElementById('userName').textContent = userData.name;
+            document.getElementById('userRole').textContent = userData.role;
+            document.getElementById('sidebarUserName').textContent = userData.name;
+            document.getElementById('sidebarUserRole').textContent = userData.role;
+            
+            // Initialize charts
+            initializeCharts();
+        });
+        
+        // Initialize charts
+        function initializeCharts() {
+            // Votes over time chart
+            const votesCtx = document.getElementById('votesOverTimeChart').getContext('2d');
+            const votesChart = new Chart(votesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Votes',
+                        data: [65, 59, 80, 81, 56, 55, 40],
+                        borderColor: '#800000',
+                        backgroundColor: 'rgba(128, 0, 0, 0.1)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+            
+            // Election distribution chart
+            const electionCtx = document.getElementById('electionDistributionChart').getContext('2d');
+            const electionChart = new Chart(electionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Student Council', 'Class Reps', 'Academic Comm', 'Sports Coord', 'Cultural Sec'],
+                    datasets: [{
+                        data: [700, 500, 400, 600, 300],
+                        backgroundColor: ['#FFD700', '#800000', '#DAA520', '#A52A2A', '#FFEC8B']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+        
+        // Set up logout functionality with SweetAlert2
+        function setupLogout() {
+            const logoutBtn = document.getElementById('logout');
+            const logoutLink = document.getElementById('logoutLink');
+            
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    
+                    const result = await Swal.fire({
+                        title: 'Logout Confirmation',
+                        text: 'Are you sure you want to sign out?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#800000',
+                        cancelButtonColor: '#FFD700',
+                        confirmButtonText: 'Yes, sign me out',
+                        cancelButtonText: 'Cancel',
+                        reverseButtons: true
+                    });
+
+                    if (result.isConfirmed) {
+                        try {
+                            // Show loading state
+                            Swal.fire({
+                                title: 'Signing out...',
+                                text: 'Please wait while we sign you out.',
+                                allowOutsideClick: false,
+                                didOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+
+                            // Clear local storage
+                            localStorage.removeItem('token');
+                            localStorage.removeItem('user');
+                            localStorage.removeItem('registerFormData');
+                            localStorage.removeItem('loginFormData');
+                            
+                            // Redirect to login page
+                            window.location.href = '/';
+                        } catch (error) {
+                            console.error('Logout error:', error);
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'There was an error signing out. Please try again.',
+                                confirmButtonColor: '#3085d6',
+                            });
+                        }
+                    }
+                });
+            }
+            
+            if (logoutLink) {
+                logoutLink.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    // Use the proper logout functionality with confirmation
+                    if (typeof confirmLogout !== 'undefined') {
+                        confirmLogout();
+                    } else {
+                        // Fallback if confirmLogout is not available
+                        if (confirm('Are you sure you want to logout?')) {
+                            // Clear local storage
+                            localStorage.removeItem('token');
+                            localStorage.removeItem('user');
+                            
+                            // Redirect to login page
+                            window.location.href = '/';
+                        }
+                    }
+                });
+            }
+        }
+
+        // Function to load navbar
+        function loadNavbar() {
+            fetch('/components/admin-navbar.html')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('navbar-container').innerHTML = data;
+                })
+                .catch(error => {
+                    console.error('Error loading navbar:', error);
+                });
+        }
+
+        // Function to load sidebar
+        function loadSidebar() {
+            fetch('/components/admin-sidebar.html')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('sidebar-container').innerHTML = data;
+                    setActiveLink(); // Set active link after loading sidebar
+                    // Initialize logout functionality after sidebar is loaded
+                    if (typeof window.initializeLogout === 'function') {
+                        window.initializeLogout();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading sidebar:', error);
+                });
+        }
+
+        // Load navbar and sidebar when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up logout button
+            setupLogout();
+            loadNavbar();
+            loadSidebar();
+        });
+    </script>
+<script src="/js/assistive-touch.js"></script>
+</body>
+</html>
